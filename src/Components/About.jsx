@@ -25,7 +25,7 @@ export default function About() {
     viewport: { once: true, amount: 0.15 },
   };
 
-  const experiences = [
+  const _experiences = [
     {
       role: "Lead Product Designer & Frontend Engineer",
       company: "Skileman Platform",

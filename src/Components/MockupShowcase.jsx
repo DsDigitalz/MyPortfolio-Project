@@ -134,6 +134,22 @@ export default function MockupShowcase() {
         image: "images/Training.png",
         alt: "Skilconomy Training Platform",
       },
+      {
+        id: "skilconomy-labs-detail",
+        title: "Labs Venture Protocol (SkillRun)",
+        caption:
+          "Follow-up labs venture blueprint detailing core telemetry pipelines, deterministic execution kernel, QA scenarios, and sandbox specs.",
+        image: "images/skilleconomy/skilleconomy-labs-detail.jpg",
+        alt: "Skilconomy Labs Venture Detail Protocol",
+      },
+      {
+        id: "skilconomy-insights-detail",
+        title: "Single Article & Architecture Blueprint",
+        caption:
+          "Follow-up technical insight page featuring the runtime architecture schematic, systemic bottleneck analysis, and execution frameworks.",
+        image: "images/skilleconomy/skilleconomy-insights-detail.jpg",
+        alt: "Skilconomy Insights Single Article Page",
+      },
     ],
   },
 

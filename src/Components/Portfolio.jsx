@@ -57,6 +57,16 @@ export default function Portfolio() {
           title: "Skills Academy & Cohort Hub",
           caption: "Cohort curriculum directory, interactive application flows, and modern career development pathways.",
         },
+        {
+          src: "images/skilleconomy/skilleconomy-labs-detail.jpg",
+          title: "Labs Venture Protocol (SkillRun)",
+          caption: "Follow-up labs venture blueprint detailing core telemetry pipelines, deterministic execution kernel, QA scenarios, and sandbox specs.",
+        },
+        {
+          src: "images/skilleconomy/skilleconomy-insights-detail.jpg",
+          title: "Single Article & Architecture Blueprint",
+          caption: "Follow-up technical insight page featuring the runtime architecture schematic, systemic bottleneck analysis, and execution frameworks.",
+        },
       ],
     },
     {
