@@ -1,5 +1,5 @@
 import React from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Sparkles,
   Layers,
@@ -12,19 +12,16 @@ import {
   CheckCircle,
 } from "lucide-react";
 import { useTheme } from "./ThemeContext";
+import {
+  CINEMATIC_EASE,
+  VIEWPORT_DEFAULT,
+  cardEntrance,
+  staggerContainer,
+} from "../utils/motion";
 
 export default function WhyWorkWithMe() {
   const { isDarkMode } = useTheme();
-
-  const scrollReveal = {
-    initial: { opacity: 0, y: 30 },
-    whileInView: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] },
-    },
-    viewport: { once: true, amount: 0.15 },
-  };
+  const shouldReduceMotion = useReducedMotion();
 
   const pillars = [
     {
@@ -96,7 +93,10 @@ export default function WhyWorkWithMe() {
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-16 sm:mb-20">
           <motion.span
-            {...scrollReveal}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_DEFAULT}
+            transition={{ duration: 0.65, ease: CINEMATIC_EASE }}
             className={`text-xs font-semibold tracking-widest uppercase block mb-3 ${
               isDarkMode ? "text-gray-400" : "text-gray-500"
             }`}
@@ -104,7 +104,10 @@ export default function WhyWorkWithMe() {
             Why Work With Me
           </motion.span>
           <motion.h2
-            {...scrollReveal}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_DEFAULT}
+            transition={{ duration: 0.75, delay: shouldReduceMotion ? 0 : 0.08, ease: CINEMATIC_EASE }}
             className="text-3xl sm:text-5xl font-bold tracking-tight"
           >
             What You Can{" "}
@@ -113,7 +116,10 @@ export default function WhyWorkWithMe() {
             </span>
           </motion.h2>
           <motion.p
-            {...scrollReveal}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_DEFAULT}
+            transition={{ duration: 0.7, delay: shouldReduceMotion ? 0 : 0.16, ease: CINEMATIC_EASE }}
             className={`mt-4 text-base ${
               isDarkMode ? "text-gray-400" : "text-gray-600"
             }`}
@@ -123,15 +129,21 @@ export default function WhyWorkWithMe() {
           </motion.p>
         </div>
 
-        {/* 3x3 Grid of Pillars */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* 3x3 Staggered Grid of Pillars */}
+        <motion.div
+          variants={staggerContainer(0.07, 0.05)}
+          initial={shouldReduceMotion ? false : "hidden"}
+          whileInView="visible"
+          viewport={VIEWPORT_DEFAULT}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
           {pillars.map((pillar, idx) => (
             <motion.div
               key={idx}
-              {...scrollReveal}
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.2 }}
-              className={`p-7 rounded-3xl border transition-all duration-300 ${
+              variants={cardEntrance}
+              whileHover={shouldReduceMotion ? undefined : { y: -5, scale: 1.015 }}
+              transition={{ duration: 0.25, ease: CINEMATIC_EASE }}
+              className={`p-7 rounded-3xl border transition-colors duration-300 ${
                 isDarkMode
                   ? "bg-[#0b0c0f] border-white/10 hover:border-white/20 shadow-lg shadow-black/60"
                   : "bg-stone-50 border-black/10 hover:border-black/20 shadow-sm"
@@ -165,7 +177,7 @@ export default function WhyWorkWithMe() {
               </p>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

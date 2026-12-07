@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Sun, Moon, ArrowUpRight, Menu, X } from "lucide-react";
 import { useTheme } from "./ThemeContext";
+import { CINEMATIC_EASE } from "../utils/motion";
 
 export default function Navbar() {
   const { isDarkMode, toggleTheme } = useTheme();
+  const shouldReduceMotion = useReducedMotion();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -28,9 +30,9 @@ export default function Navbar() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 flex justify-center px-4 sm:px-6 pt-4 pb-2 pointer-events-none">
       <motion.nav
-        initial={{ y: -30, opacity: 0 }}
+        initial={shouldReduceMotion ? false : { y: -30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.6, ease: CINEMATIC_EASE }}
         className={`pointer-events-auto w-full max-w-5xl rounded-full px-5 py-2.5 sm:py-3 transition-all duration-300 flex items-center justify-between border ${
           isDarkMode
             ? isScrolled
@@ -123,10 +125,10 @@ export default function Navbar() {
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -20 }}
+            transition={{ duration: 0.25, ease: CINEMATIC_EASE }}
             className={`pointer-events-auto fixed top-20 left-4 right-4 rounded-3xl p-6 border shadow-2xl md:hidden z-50 ${
               isDarkMode
                 ? "bg-[#0d0e11]/95 backdrop-blur-2xl border-white/15 text-white"

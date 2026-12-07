@@ -2,7 +2,13 @@ import React from "react";
 import { FaLock } from "react-icons/fa6";
 import { useTheme } from "./ThemeContext";
 
-export default function BrowserFrame({ src, alt, url = "app.design.internal", className = "" }) {
+export default function BrowserFrame({
+  src,
+  alt,
+  url = "app.design.internal",
+  className = "",
+  children,
+}) {
   const { isDarkMode } = useTheme();
 
   return (
@@ -46,12 +52,22 @@ export default function BrowserFrame({ src, alt, url = "app.design.internal", cl
 
       {/* Screen Content Container */}
       <div className="relative w-full overflow-hidden bg-black/5">
-        <img
-          src={src}
-          alt={alt || "Project Screen Mockup"}
-          className="w-full h-auto object-cover block"
-          loading="lazy"
-        />
+        {children !== undefined ? (
+          children
+        ) : (
+          <img
+            src={src}
+            alt={alt || "Project Screen Mockup"}
+            className="w-full h-auto object-contain object-top block"
+            style={{
+              imageRendering: "auto",
+              backfaceVisibility: "hidden",
+              transform: "translateZ(0)",
+            }}
+            loading="lazy"
+            decoding="async"
+          />
+        )}
       </div>
     </div>
   );

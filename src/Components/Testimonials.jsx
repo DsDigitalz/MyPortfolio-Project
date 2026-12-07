@@ -159,7 +159,7 @@
 //                   "{activeTestimonial.quote}"
 //                 </p>
 
-//                 <div className="mt-10 sm:mt-12 flex items-center justify-between border-t pt-6 border-inherit">
+//                 <div className="mt-10 sm:mt-12 flex items-center justify-between border-t pt-6 border-gray-500">
 //                   <div>
 //                     <h4 className="text-base sm:text-lg font-bold tracking-tight">
 //                       {activeTestimonial.author}

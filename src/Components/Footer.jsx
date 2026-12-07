@@ -32,9 +32,7 @@ export default function Footer() {
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
         {/* Wordmark */}
         <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
-          <span className="font-bold tracking-tight text-lg">
-            Daniel Sanu
-          </span>
+          <span className="font-bold tracking-tight text-lg">Daniel Sanu</span>
           <span
             className={`hidden sm:inline text-xs ${
               isDarkMode ? "text-gray-600" : "text-gray-300"
@@ -85,7 +83,7 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto mt-10 pt-6 border-t border-inherit flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4 text-center">
+      <div className="max-w-6xl mx-auto mt-10 pt-6 border-t border-gray-500 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4 text-center">
         <p>© {new Date().getFullYear()} Daniel Sanu. All rights reserved.</p>
         <p className="font-editorial italic text-sm text-gray-400">
           Designed with intention. Built for impact.

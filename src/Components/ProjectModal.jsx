@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FaXmark, FaArrowUpRightFromSquare, FaChevronLeft, FaChevronRight } from "react-icons/fa6";
 import { useTheme } from "./ThemeContext";
 import BrowserFrame from "./BrowserFrame";
+import NexoraPresentation from "./NexoraPresentation";
 
 export default function ProjectModal({ project, onClose }) {
   const { isDarkMode } = useTheme();
@@ -100,7 +101,7 @@ export default function ProjectModal({ project, onClose }) {
                 >
                   {project.category}
                 </span>
-                {screens.length > 1 && (
+                {screens.length > 1 && project.id !== "nexora" && (
                   <span className="text-xs text-gray-400 font-mono">
                     {activeScreenIndex + 1} of {screens.length} screens
                   </span>
@@ -143,6 +144,9 @@ export default function ProjectModal({ project, onClose }) {
           </div>
 
           {/* Modal Content Body - Scrollable */}
+          {project.id === "nexora" ? (
+            <NexoraPresentation project={project} />
+          ) : (
           <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-8 scrollbar-hide">
             {/* Project Overview */}
             <div className="max-w-3xl">
@@ -254,6 +258,7 @@ export default function ProjectModal({ project, onClose }) {
               </div>
             )}
           </div>
+          )}
         </motion.div>
       </div>
     </AnimatePresence>

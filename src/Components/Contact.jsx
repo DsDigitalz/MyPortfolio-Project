@@ -2,7 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowUpRight,
   Mail,
@@ -14,9 +14,11 @@ import {
 } from "lucide-react";
 import { FaLinkedinIn, FaGithub, FaWhatsapp } from "react-icons/fa";
 import { useTheme } from "./ThemeContext";
+import { CINEMATIC_EASE, VIEWPORT_DEFAULT } from "../utils/motion";
 
 export default function Contact() {
   const { isDarkMode } = useTheme();
+  const shouldReduceMotion = useReducedMotion();
   const formRef = useRef();
   const [isSending, setIsSending] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -32,7 +34,7 @@ export default function Contact() {
         "service_dohjj5e",
         "template_c8dgvxa",
         formRef.current,
-        "mh5xhlhYMsRLqLOYR"
+        "mh5xhlhYMsRLqLOYR",
       )
       .then(() => {
         setIsSuccess(true);
@@ -40,19 +42,11 @@ export default function Contact() {
         setTimeout(() => setIsSuccess(false), 6000);
       })
       .catch(() => {
-        setErrorMessage("Failed to send message. Please reach out via email directly.");
+        setErrorMessage(
+          "Failed to send message. Please reach out via email directly.",
+        );
       })
       .finally(() => setIsSending(false));
-  };
-
-  const scrollReveal = {
-    initial: { opacity: 0, y: 30 },
-    whileInView: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] },
-    },
-    viewport: { once: true, amount: 0.15 },
   };
 
   const inputStyles = `w-full px-4 py-3 rounded-2xl text-sm transition-all outline-none border ${
@@ -82,7 +76,10 @@ export default function Contact() {
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Massive Reference Signature CTA Header */}
         <motion.div
-          {...scrollReveal}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={VIEWPORT_DEFAULT}
+          transition={{ duration: 0.75, ease: CINEMATIC_EASE }}
           className="text-center max-w-4xl mx-auto mb-20 sm:mb-24"
         >
           <span
@@ -108,20 +105,28 @@ export default function Contact() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <a
+            <motion.a
+              whileHover={
+                shouldReduceMotion ? undefined : { scale: 1.025, y: -2 }
+              }
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
               href="mailto:sanudaniel46@gmail.com"
               className={`inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-sm font-semibold transition-all duration-300 ${
                 isDarkMode
-                  ? "bg-white text-black hover:bg-gray-200 shadow-lg shadow-white/5 hover:scale-[1.02]"
-                  : "bg-black text-white hover:bg-gray-800 shadow-lg shadow-black/10 hover:scale-[1.02]"
+                  ? "bg-white text-black hover:bg-gray-200 shadow-lg shadow-white/5"
+                  : "bg-black text-white hover:bg-gray-800 shadow-lg shadow-black/10"
               }`}
             >
               <Calendar size={15} />
               <span>Book a Free Intro Call</span>
               <ArrowUpRight size={14} />
-            </a>
+            </motion.a>
 
-            <a
+            <motion.a
+              whileHover={
+                shouldReduceMotion ? undefined : { scale: 1.02, y: -2 }
+              }
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
               href="https://wa.me/2349137846680"
               target="_blank"
               rel="noopener noreferrer"
@@ -133,7 +138,7 @@ export default function Contact() {
             >
               <FaWhatsapp size={15} className="text-emerald-400" />
               <span>Quick WhatsApp Chat</span>
-            </a>
+            </motion.a>
           </div>
         </motion.div>
 
@@ -141,7 +146,10 @@ export default function Contact() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12">
           {/* Left Column: Direct Reachout Info */}
           <motion.div
-            {...scrollReveal}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 32 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_DEFAULT}
+            transition={{ duration: 0.75, ease: CINEMATIC_EASE }}
             className={`lg:col-span-5 p-8 sm:p-10 rounded-3xl border flex flex-col justify-between ${
               isDarkMode
                 ? "bg-[#0c0d10] border-white/10 shadow-xl shadow-black/70"
@@ -163,7 +171,8 @@ export default function Contact() {
               </p>
 
               <div className="space-y-4">
-                <a
+                <motion.a
+                  whileHover={shouldReduceMotion ? undefined : { y: -2 }}
                   href="mailto:sanudaniel46@gmail.com"
                   className={`flex items-center gap-3.5 p-3 rounded-2xl border transition-colors ${
                     isDarkMode
@@ -188,9 +197,10 @@ export default function Contact() {
                       sanudaniel46@gmail.com
                     </span>
                   </div>
-                </a>
+                </motion.a>
 
-                <a
+                <motion.a
+                  whileHover={shouldReduceMotion ? undefined : { y: -2 }}
                   href="tel:+2349137846680"
                   className={`flex items-center gap-3.5 p-3 rounded-2xl border transition-colors ${
                     isDarkMode
@@ -215,7 +225,7 @@ export default function Contact() {
                       +234 913 784 6680
                     </span>
                   </div>
-                </a>
+                </motion.a>
 
                 <div
                   className={`flex items-center gap-3.5 p-3 rounded-2xl border ${
@@ -246,12 +256,14 @@ export default function Contact() {
             </div>
 
             {/* Social Pill Links */}
-            <div className="pt-8 border-t border-inherit mt-8">
+            <div className="pt-8 border-t border-gray-500 mt-8">
               <span className="text-xs font-mono uppercase text-gray-500 block mb-3">
                 Connect on Social
               </span>
               <div className="flex gap-2">
-                <a
+                <motion.a
+                  whileHover={shouldReduceMotion ? undefined : { scale: 1.06 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
                   href="https://www.linkedin.com/in/dsdigitalz/"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -263,8 +275,10 @@ export default function Contact() {
                 >
                   <FaLinkedinIn size={12} />
                   <span>LinkedIn</span>
-                </a>
-                <a
+                </motion.a>
+                <motion.a
+                  whileHover={shouldReduceMotion ? undefined : { scale: 1.06 }}
+                  whileTap={shouldReduceMotion ? undefined : { scale: 0.95 }}
                   href="https://github.com/DsDigitalz"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -276,14 +290,21 @@ export default function Contact() {
                 >
                   <FaGithub size={12} />
                   <span>GitHub</span>
-                </a>
+                </motion.a>
               </div>
             </div>
           </motion.div>
 
           {/* Right Column: Contact Message Form */}
           <motion.div
-            {...scrollReveal}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 32 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_DEFAULT}
+            transition={{
+              duration: 0.75,
+              delay: shouldReduceMotion ? 0 : 0.1,
+              ease: CINEMATIC_EASE,
+            }}
             className={`lg:col-span-7 p-8 sm:p-10 rounded-3xl border ${
               isDarkMode
                 ? "bg-[#0c0d10] border-white/10 shadow-xl shadow-black/70"
@@ -357,7 +378,9 @@ export default function Contact() {
               {isSuccess && (
                 <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs flex items-center gap-2">
                   <CheckCircle2 size={16} />
-                  <span>Message sent successfully! I'll be in touch shortly.</span>
+                  <span>
+                    Message sent successfully! I'll be in touch shortly.
+                  </span>
                 </div>
               )}
 
@@ -367,7 +390,13 @@ export default function Contact() {
                 </div>
               )}
 
-              <button
+              <motion.button
+                whileHover={
+                  shouldReduceMotion || isSending ? undefined : { scale: 1.015 }
+                }
+                whileTap={
+                  shouldReduceMotion || isSending ? undefined : { scale: 0.985 }
+                }
                 type="submit"
                 disabled={isSending}
                 className={`w-full py-3.5 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
@@ -384,7 +413,7 @@ export default function Contact() {
                     <Send size={14} />
                   </>
                 )}
-              </button>
+              </motion.button>
             </form>
           </motion.div>
         </div>

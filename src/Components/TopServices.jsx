@@ -1,20 +1,19 @@
 import React from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Globe, Smartphone, Code2, Server } from "lucide-react";
 import { useTheme } from "./ThemeContext";
+import {
+  CINEMATIC_EASE,
+  VIEWPORT_DEFAULT,
+  cardEntrance,
+  staggerContainer,
+  badgeStaggerContainer,
+  badgePillEntrance,
+} from "../utils/motion";
 
 export default function TopServices() {
   const { isDarkMode } = useTheme();
-
-  const scrollReveal = {
-    initial: { opacity: 0, y: 30 },
-    whileInView: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] },
-    },
-    viewport: { once: true, amount: 0.15 },
-  };
+  const shouldReduceMotion = useReducedMotion();
 
   const services = [
     {
@@ -22,28 +21,44 @@ export default function TopServices() {
       title: "Responsive Web Design",
       description:
         "Designing intuitive, accessible web interfaces that adapt gracefully across viewports. Creating aesthetically refined digital experiences that reflect brand identity and drive conversion.",
-      deliverables: ["Figma Design Files", "Responsive Breakpoints", "Interactive Prototypes"],
+      deliverables: [
+        "Figma Design Files",
+        "Responsive Breakpoints",
+        "Interactive Prototypes",
+      ],
     },
     {
       icon: <Smartphone size={20} />,
       title: "Mobile App Design",
       description:
         "Crafting touch-first, ergonomic mobile user experiences for iOS and Android. Streamlining user flows, simplifying navigation, and adhering to platform design guidelines.",
-      deliverables: ["User Journey Maps", "Mobile UI Kits", "Micro-Interactions"],
+      deliverables: [
+        "User Journey Maps",
+        "Mobile UI Kits",
+        "Micro-Interactions",
+      ],
     },
     {
       icon: <Code2 size={20} />,
       title: "Frontend Engineering",
       description:
         "Building interactive, performant client applications with React, Next.js, and Tailwind CSS. Implementing complex animations with Motion and ensuring accessible DOM structure.",
-      deliverables: ["Clean React Code", "Tailwind Component Systems", "API Integration"],
+      deliverables: [
+        "Clean React Code",
+        "Tailwind Component Systems",
+        "API Integration",
+      ],
     },
     {
       icon: <Server size={20} />,
       title: "Backend & RESTful APIs",
       description:
         "Engineering reliable server-side architecture and RESTful APIs using Node.js and Express. Designing database schemas with PostgreSQL, MongoDB, and Supabase for high availability.",
-      deliverables: ["RESTful API Endpoints", "Database Schemas", "Swagger Documentation"],
+      deliverables: [
+        "RESTful API Endpoints",
+        "Database Schemas",
+        "Swagger Documentation",
+      ],
     },
   ];
 
@@ -58,8 +73,13 @@ export default function TopServices() {
     >
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 sm:mb-20 gap-4 border-b pb-8 border-inherit">
-          <motion.div {...scrollReveal}>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-16 sm:mb-20 gap-4 border-b pb-8 border-gray-500">
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_DEFAULT}
+            transition={{ duration: 0.7, ease: CINEMATIC_EASE }}
+          >
             <span
               className={`text-xs font-semibold tracking-widest uppercase block mb-3 ${
                 isDarkMode ? "text-gray-400" : "text-gray-500"
@@ -76,7 +96,14 @@ export default function TopServices() {
           </motion.div>
 
           <motion.p
-            {...scrollReveal}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_DEFAULT}
+            transition={{
+              duration: 0.7,
+              delay: shouldReduceMotion ? 0 : 0.1,
+              ease: CINEMATIC_EASE,
+            }}
             className={`text-sm sm:text-base max-w-sm ${
               isDarkMode ? "text-gray-400" : "text-gray-600"
             }`}
@@ -85,15 +112,23 @@ export default function TopServices() {
           </motion.p>
         </div>
 
-        {/* Services 4-Column Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* Services 4-Column Staggered Grid */}
+        <motion.div
+          variants={staggerContainer(0.09, 0.05)}
+          initial={shouldReduceMotion ? false : "hidden"}
+          whileInView="visible"
+          viewport={VIEWPORT_DEFAULT}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
           {services.map((service, idx) => (
             <motion.div
               key={idx}
-              {...scrollReveal}
-              whileHover={{ y: -6 }}
-              transition={{ duration: 0.25 }}
-              className={`p-7 rounded-3xl border flex flex-col justify-between transition-all duration-300 ${
+              variants={cardEntrance}
+              whileHover={
+                shouldReduceMotion ? undefined : { y: -6, scale: 1.015 }
+              }
+              transition={{ duration: 0.25, ease: CINEMATIC_EASE }}
+              className={`p-7 rounded-3xl border flex flex-col justify-between transition-colors duration-300 ${
                 isDarkMode
                   ? "bg-[#0c0d10] border-white/10 hover:border-white/25 shadow-xl shadow-black/70"
                   : "bg-white border-black/10 hover:border-black/25 shadow-md shadow-black/5"
@@ -123,29 +158,37 @@ export default function TopServices() {
                 </p>
               </div>
 
-              {/* Deliverable pills */}
-              <div className="pt-4 border-t border-inherit space-y-1.5">
+              {/* Deliverable pills with staggered entrance */}
+              <div className="pt-4 border-t border-gray-500 space-y-1.5">
                 <span className="text-[10px] font-mono uppercase text-gray-500 block mb-2">
                   Key Deliverables
                 </span>
-                <div className="flex flex-wrap gap-1">
+                <motion.div
+                  variants={badgeStaggerContainer}
+                  className="flex flex-wrap gap-1"
+                >
                   {service.deliverables.map((item, dIdx) => (
-                    <span
+                    <motion.span
                       key={dIdx}
-                      className={`text-[11px] px-2 py-0.5 rounded-md border ${
+                      variants={badgePillEntrance}
+                      whileHover={
+                        shouldReduceMotion ? undefined : { scale: 1.05 }
+                      }
+                      transition={{ duration: 0.15 }}
+                      className={`text-[11px] px-2 py-0.5 rounded-md border cursor-default transition-colors ${
                         isDarkMode
-                          ? "bg-white/5 border-white/5 text-gray-300"
-                          : "bg-black/5 border-black/5 text-gray-700"
+                          ? "bg-white/5 border-white/5 text-gray-300 hover:border-white/20 hover:text-white"
+                          : "bg-black/5 border-black/5 text-gray-700 hover:border-black/20 hover:text-black"
                       }`}
                     >
                       {item}
-                    </span>
+                    </motion.span>
                   ))}
-                </div>
+                </motion.div>
               </div>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

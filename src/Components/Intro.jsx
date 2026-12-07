@@ -1,32 +1,29 @@
 import React from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Compass, Palette, Sparkles, Layers, Cpu, Search, Server, Database, Workflow } from "lucide-react";
 import { useTheme } from "./ThemeContext";
+import {
+  CINEMATIC_EASE,
+  VIEWPORT_DEFAULT,
+  staggerContainer,
+  badgePillEntrance,
+} from "../utils/motion";
 
 export default function Intro() {
   const { isDarkMode } = useTheme();
+  const shouldReduceMotion = useReducedMotion();
 
- const capabilities = [
-  { name: "Product Strategy", icon: <Compass size={14} /> },
-  { name: "UI/UX Design", icon: <Palette size={14} /> },
-  { name: "Prototyping", icon: <Layers size={14} /> },
-  { name: "Design Systems", icon: <Sparkles size={14} /> },
-  { name: "User Research", icon: <Search size={14} /> },
-  { name: "Frontend Development", icon: <Cpu size={14} /> },
-  { name: "Backend Engineering", icon: <Server size={14} /> },
-  { name: "Database Architecture", icon: <Database size={14} /> },
-  { name: "API & System Integration", icon: <Workflow size={14} /> },
-];
-
-  const scrollReveal = {
-    initial: { opacity: 0, y: 30 },
-    whileInView: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] },
-    },
-    viewport: { once: true, amount: 0.2 },
-  };
+  const capabilities = [
+    { name: "Product Strategy", icon: <Compass size={14} /> },
+    { name: "UI/UX Design", icon: <Palette size={14} /> },
+    { name: "Prototyping", icon: <Layers size={14} /> },
+    { name: "Design Systems", icon: <Sparkles size={14} /> },
+    { name: "User Research", icon: <Search size={14} /> },
+    { name: "Frontend Development", icon: <Cpu size={14} /> },
+    { name: "Backend Engineering", icon: <Server size={14} /> },
+    { name: "Database Architecture", icon: <Database size={14} /> },
+    { name: "API & System Integration", icon: <Workflow size={14} /> },
+  ];
 
   return (
     <section
@@ -47,7 +44,10 @@ export default function Intro() {
       <div className="relative max-w-4xl mx-auto z-10 flex flex-col items-center text-center">
         {/* Flanked Tag: — Hellooo! — */}
         <motion.div
-          {...scrollReveal}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={VIEWPORT_DEFAULT}
+          transition={{ duration: 0.65, ease: CINEMATIC_EASE }}
           className="flex items-center gap-4 mb-8 sm:mb-10"
         >
           <div
@@ -67,7 +67,10 @@ export default function Intro() {
 
         {/* Prominent Positioning Headline */}
         <motion.h2
-          {...scrollReveal}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={VIEWPORT_DEFAULT}
+          transition={{ duration: 0.75, delay: shouldReduceMotion ? 0 : 0.08, ease: CINEMATIC_EASE }}
           className="text-2xl sm:text-4xl md:text-5xl font-medium tracking-tight leading-[1.3] max-w-3xl"
         >
           <span>I'm Daniel. I help startups and enterprises to establish an </span>
@@ -77,15 +80,19 @@ export default function Intro() {
           <span> between their products and happy, engaged customers.</span>
         </motion.h2>
 
-        {/* Capabilities Pills Cloud */}
+        {/* Capabilities Pills Cloud with Staggered Entrance */}
         <motion.div
-          {...scrollReveal}
+          variants={staggerContainer(0.045, 0.05)}
+          initial={shouldReduceMotion ? false : "hidden"}
+          whileInView="visible"
+          viewport={VIEWPORT_DEFAULT}
           className="mt-12 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 max-w-2xl"
         >
           {capabilities.map((cap, idx) => (
             <motion.div
               key={idx}
-              whileHover={{ y: -3, scale: 1.03 }}
+              variants={badgePillEntrance}
+              whileHover={shouldReduceMotion ? undefined : { y: -3, scale: 1.04 }}
               transition={{ duration: 0.2 }}
               className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-colors cursor-default ${
                 isDarkMode
@@ -100,7 +107,13 @@ export default function Intro() {
         </motion.div>
 
         {/* Link to explore recent work */}
-        <motion.div {...scrollReveal} className="mt-12">
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={VIEWPORT_DEFAULT}
+          transition={{ duration: 0.65, delay: shouldReduceMotion ? 0 : 0.2, ease: CINEMATIC_EASE }}
+          className="mt-12"
+        >
           <a
             href="#work"
             className={`inline-flex items-center gap-2 text-sm font-semibold tracking-tight group transition-colors ${

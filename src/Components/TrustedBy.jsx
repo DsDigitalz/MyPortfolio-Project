@@ -1,12 +1,10 @@
 import React from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useTheme } from "./ThemeContext";
 import {
   FaFigma,
   FaReact,
   FaNodeJs,
-  FaGithub,
-  FaAws,
 } from "react-icons/fa";
 import { 
   SiNextdotjs, 
@@ -21,38 +19,47 @@ import {
   SiFramer, 
   SiAdobexd 
 } from 'react-icons/si';
+import {
+  CINEMATIC_EASE,
+  VIEWPORT_DEFAULT,
+} from "../utils/motion";
 
 export default function TrustedBy() {
   const { isDarkMode } = useTheme();
+  const shouldReduceMotion = useReducedMotion();
 
   const brands = [
-  // Design & Prototyping
-  { name: "Figma", tag: "Design Systems", icon: <FaFigma /> },
-  { name: "Adobe XD", tag: "UI/UX Design", icon: <SiAdobexd /> },
-  
-  // Frontend & Animation
-  { name: "React", tag: "Frontend", icon: <FaReact /> },
-  { name: "Next.js", tag: "Framework", icon: <SiNextdotjs /> },
-  { name: "TypeScript", tag: "Language", icon: <SiTypescript /> },
-  { name: "Tailwind CSS", tag: "Styling", icon: <SiTailwindcss /> },
-  { name: "Framer Motion", tag: "Animation", icon: <SiFramer /> },
+    // Design & Prototyping
+    { name: "Figma", tag: "Design Systems", icon: <FaFigma /> },
+    { name: "Adobe XD", tag: "UI/UX Design", icon: <SiAdobexd /> },
+    
+    // Frontend & Animation
+    { name: "React", tag: "Frontend", icon: <FaReact /> },
+    { name: "Next.js", tag: "Framework", icon: <SiNextdotjs /> },
+    { name: "TypeScript", tag: "Language", icon: <SiTypescript /> },
+    { name: "Tailwind CSS", tag: "Styling", icon: <SiTailwindcss /> },
+    { name: "Framer Motion", tag: "Animation", icon: <SiFramer /> },
 
-  // Backend & APIs
-  { name: "Node.js", tag: "Backend", icon: <FaNodeJs /> },
-  { name: "Express", tag: "API Framework", icon: <SiExpress /> },
+    // Backend & APIs
+    { name: "Node.js", tag: "Backend", icon: <FaNodeJs /> },
+    { name: "Express", tag: "API Framework", icon: <SiExpress /> },
 
-  // Databases & BaaS
-  { name: "MongoDB", tag: "NoSQL Database", icon: <SiMongodb /> },
-  { name: "PostgreSQL", tag: "SQL Database", icon: <SiPostgresql /> },
-  { name: "Supabase", tag: "BaaS & Database", icon: <SiSupabase /> },
+    // Databases & BaaS
+    { name: "MongoDB", tag: "NoSQL Database", icon: <SiMongodb /> },
+    { name: "PostgreSQL", tag: "SQL Database", icon: <SiPostgresql /> },
+    { name: "Supabase", tag: "BaaS & Database", icon: <SiSupabase /> },
 
-  // Cloud & Deployment
-  { name: "Vercel", tag: "Cloud", icon: <SiVercel /> },
-  { name: "Netlify", tag: "Hosting & CI/CD", icon: <SiNetlify /> },
-];
+    // Cloud & Deployment
+    { name: "Vercel", tag: "Cloud", icon: <SiVercel /> },
+    { name: "Netlify", tag: "Hosting & CI/CD", icon: <SiNetlify /> },
+  ];
 
   return (
-    <section
+    <motion.section
+      initial={shouldReduceMotion ? false : { opacity: 0 }}
+      whileInView={{ opacity: 1 }}
+      viewport={VIEWPORT_DEFAULT}
+      transition={{ duration: 0.8, ease: CINEMATIC_EASE }}
       className={`py-8 sm:py-10 overflow-hidden border-y transition-colors duration-500 ${
         isDarkMode
           ? "bg-[#050505] border-white/5 text-white"
@@ -71,7 +78,11 @@ export default function TrustedBy() {
 
       {/* Infinite Scrolling Marquee */}
       <div className="relative w-full overflow-hidden mask-fade-edges">
-        <div className="flex animate-marquee-left gap-4 sm:gap-6 py-2">
+        <div
+          className={`flex gap-4 sm:gap-6 py-2 ${
+            shouldReduceMotion ? "overflow-x-auto" : "animate-marquee-left"
+          }`}
+        >
           {[...brands, ...brands].map((brand, idx) => (
             <div
               key={idx}
@@ -100,6 +111,6 @@ export default function TrustedBy() {
           ))}
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 }

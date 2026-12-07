@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, ArrowDown, Sparkles } from "lucide-react";
+import { ArrowUpRight, ArrowDown } from "lucide-react";
 import { useTheme } from "./ThemeContext";
 import { FaFigma, FaReact, FaNodeJs } from "react-icons/fa";
 import { SiNextdotjs, SiTailwindcss, SiTypescript } from "react-icons/si";
+import { CINEMATIC_EASE } from "../utils/motion";
 
 export default function Hero() {
   const { isDarkMode } = useTheme();
@@ -47,6 +48,30 @@ export default function Hero() {
     { icon: <FaNodeJs className="text-green-400" />, name: "Node.js" },
   ];
 
+  // Cinematic headline reveal variants
+  const headlineVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.08,
+        delayChildren: 0.15,
+      },
+    },
+  };
+
+  const wordVariants = {
+    hidden: { opacity: 0, y: 26 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.75,
+        ease: CINEMATIC_EASE,
+      },
+    },
+  };
+
   return (
     <section
       id="home"
@@ -54,15 +79,33 @@ export default function Hero() {
         isDarkMode ? "bg-black text-white" : "bg-[#fafaf9] text-black"
       }`}
     >
-      {/* Editorial delicate background grain and soft lighting */}
+      {/* Editorial delicate background grain and soft breathing lighting */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
         <div
           className={`absolute inset-0 ${
             isDarkMode ? "editorial-grain opacity-40" : "editorial-grain-light opacity-50"
           }`}
         />
-        <div
-          className={`absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[34rem] sm:w-[50rem] h-[20rem] rounded-full blur-[140px] pointer-events-none opacity-20 ${
+        {/* Subtle breathing ambient glow */}
+        <motion.div
+          animate={
+            shouldReduceMotion
+              ? undefined
+              : {
+                  scale: [1, 1.08, 1],
+                  opacity: isDarkMode ? [0.18, 0.28, 0.18] : [0.06, 0.12, 0.06],
+                }
+          }
+          transition={
+            shouldReduceMotion
+              ? undefined
+              : {
+                  duration: 10,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }
+          }
+          className={`absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[34rem] sm:w-[50rem] h-[20rem] rounded-full blur-[140px] pointer-events-none ${
             isDarkMode ? "bg-white/10" : "bg-black/5"
           }`}
         />
@@ -71,9 +114,9 @@ export default function Hero() {
       <div className="relative max-w-6xl mx-auto px-5 sm:px-8 z-10 flex flex-col items-center text-center">
         {/* Top Status Pill: HIRE ME 👋🏽 */}
         <motion.div
-          initial={{ opacity: 0, y: -15 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: -16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
+          transition={{ duration: 0.6, ease: CINEMATIC_EASE }}
           className="mb-8"
         >
           <a
@@ -92,18 +135,21 @@ export default function Hero() {
           </a>
         </motion.div>
 
-        {/* Large Signature Animated Typography */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full max-w-5xl"
-        >
-          <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-[84px] font-bold tracking-tight leading-[1.12] sm:leading-[1.1] selection:bg-white selection:text-black">
-            <span>Designing Products</span>
+        {/* Large Signature Animated Typography with Line/Word Upward Reveal */}
+        <div className="w-full max-w-5xl">
+          <motion.h1
+            variants={headlineVariants}
+            initial={shouldReduceMotion ? false : "hidden"}
+            animate="visible"
+            className="text-4xl sm:text-6xl md:text-7xl lg:text-[84px] font-bold tracking-tight leading-[1.12] sm:leading-[1.1] selection:bg-white selection:text-black"
+          >
+            <motion.span variants={wordVariants} className="inline-block">
+              Designing Products
+            </motion.span>
 
             {/* Inline Tilted Slideshow Pill */}
-            <span
+            <motion.span
+              variants={wordVariants}
               className={`inline-flex items-center justify-center align-middle mx-2 sm:mx-3.5 my-1 w-[68px] sm:w-[96px] md:w-[124px] h-[34px] sm:h-[48px] md:h-[60px] rounded-full overflow-hidden border shadow-lg transform -rotate-2 hover:rotate-0 transition-transform duration-300 relative ${
                 isDarkMode
                   ? "bg-zinc-900 border-white/20 shadow-black/80"
@@ -122,14 +168,18 @@ export default function Hero() {
                   className="w-full h-full object-cover"
                 />
               </AnimatePresence>
-            </span>
+            </motion.span>
 
-            <span className={isDarkMode ? "text-gray-400" : "text-gray-500"}>
+            <motion.span
+              variants={wordVariants}
+              className={`inline-block ${isDarkMode ? "text-gray-400" : "text-gray-500"}`}
+            >
               That Users
-            </span>
+            </motion.span>
 
             {/* Inline Tilted Ticker Pill */}
-            <span
+            <motion.span
+              variants={wordVariants}
               className={`inline-flex items-center align-middle mx-2 sm:mx-3.5 my-1 w-[72px] sm:w-[102px] md:w-[130px] h-[34px] sm:h-[48px] md:h-[60px] rounded-full overflow-hidden border shadow-lg transform rotate-2 hover:rotate-0 transition-transform duration-300 relative ${
                 isDarkMode
                   ? "bg-zinc-900 border-white/20 shadow-black/80"
@@ -147,23 +197,33 @@ export default function Hero() {
                   </span>
                 ))}
               </div>
-            </span>
+            </motion.span>
 
-            <span className="font-editorial font-normal italic tracking-normal ml-1">
+            <motion.span
+              variants={wordVariants}
+              className="inline-block font-editorial font-normal italic tracking-normal ml-1"
+            >
               Love
-            </span>
+            </motion.span>
             <br className="hidden sm:inline" />
-            <span className="block sm:inline sm:mt-1 font-bold">
+            <motion.span
+              variants={wordVariants}
+              className="block sm:inline sm:mt-1 font-bold"
+            >
               and Businesses Grow With
-            </span>
-          </h1>
-        </motion.div>
+            </motion.span>
+          </motion.h1>
+        </div>
 
-        {/* Short Professional Value Proposition */}
+        {/* Short Professional Value Proposition (Cascading y: 30 -> 0) */}
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.35 }}
+          transition={{
+            duration: 0.75,
+            delay: shouldReduceMotion ? 0 : 0.42,
+            ease: CINEMATIC_EASE,
+          }}
           className={`mt-6 sm:mt-8 max-w-xl text-base sm:text-lg leading-relaxed ${
             isDarkMode ? "text-gray-400" : "text-gray-600"
           }`}
@@ -172,19 +232,26 @@ export default function Hero() {
           are functional, scalable, and built for growth.
         </motion.p>
 
-        {/* CTA Buttons */}
+        {/* CTA Buttons (Cascading y: 30 -> 0 with staggered buttons) */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.45 }}
+          transition={{
+            duration: 0.75,
+            delay: shouldReduceMotion ? 0 : 0.54,
+            ease: CINEMATIC_EASE,
+          }}
           className="mt-9 flex flex-wrap items-center justify-center gap-4"
         >
-          <button
+          <motion.button
+            whileHover={shouldReduceMotion ? undefined : { scale: 1.025, y: -2 }}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+            transition={{ duration: 0.2 }}
             onClick={() => scrollToSection("contact")}
             className={`group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full text-sm font-semibold transition-all duration-300 ${
               isDarkMode
-                ? "bg-white text-black hover:bg-gray-200 shadow-md shadow-white/5 hover:scale-[1.02]"
-                : "bg-black text-white hover:bg-gray-800 shadow-md shadow-black/10 hover:scale-[1.02]"
+                ? "bg-white text-black hover:bg-gray-200 shadow-md shadow-white/5"
+                : "bg-black text-white hover:bg-gray-800 shadow-md shadow-black/10"
             }`}
           >
             <span>Contact Me</span>
@@ -192,9 +259,12 @@ export default function Hero() {
               size={15}
               className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
             />
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
+            whileHover={shouldReduceMotion ? undefined : { scale: 1.02, y: -2 }}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+            transition={{ duration: 0.2 }}
             onClick={() => scrollToSection("work")}
             className={`inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-medium transition-all duration-300 border ${
               isDarkMode
@@ -204,7 +274,7 @@ export default function Hero() {
           >
             <span>View Projects</span>
             <ArrowDown size={14} className="animate-bounce" />
-          </button>
+          </motion.button>
         </motion.div>
       </div>
     </section>

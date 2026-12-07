@@ -1,20 +1,17 @@
 import React from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Target, Sparkles, CheckCircle2, Rocket } from "lucide-react";
 import { useTheme } from "./ThemeContext";
+import {
+  CINEMATIC_EASE,
+  VIEWPORT_DEFAULT,
+  cardEntrance,
+  staggerContainer,
+} from "../utils/motion";
 
 export default function Process() {
   const { isDarkMode } = useTheme();
-
-  const scrollReveal = {
-    initial: { opacity: 0, y: 30 },
-    whileInView: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] },
-    },
-    viewport: { once: true, amount: 0.15 },
-  };
+  const shouldReduceMotion = useReducedMotion();
 
   const steps = [
     {
@@ -64,7 +61,10 @@ export default function Process() {
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-16 sm:mb-20">
           <motion.span
-            {...scrollReveal}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_DEFAULT}
+            transition={{ duration: 0.65, ease: CINEMATIC_EASE }}
             className={`text-xs font-semibold tracking-widest uppercase block mb-3 ${
               isDarkMode ? "text-gray-400" : "text-gray-500"
             }`}
@@ -72,7 +72,10 @@ export default function Process() {
             My Approach, Explained
           </motion.span>
           <motion.h2
-            {...scrollReveal}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_DEFAULT}
+            transition={{ duration: 0.75, delay: shouldReduceMotion ? 0 : 0.08, ease: CINEMATIC_EASE }}
             className="text-3xl sm:text-5xl font-bold tracking-tight"
           >
             Here's How I{" "}
@@ -81,7 +84,10 @@ export default function Process() {
             </span>
           </motion.h2>
           <motion.p
-            {...scrollReveal}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={VIEWPORT_DEFAULT}
+            transition={{ duration: 0.7, delay: shouldReduceMotion ? 0 : 0.16, ease: CINEMATIC_EASE }}
             className={`mt-4 text-base ${
               isDarkMode ? "text-gray-400" : "text-gray-600"
             }`}
@@ -91,15 +97,21 @@ export default function Process() {
           </motion.p>
         </div>
 
-        {/* 4 Cards Grid (Matching Reference) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* 4 Cards Staggered Grid */}
+        <motion.div
+          variants={staggerContainer(0.09, 0.05)}
+          initial={shouldReduceMotion ? false : "hidden"}
+          whileInView="visible"
+          viewport={VIEWPORT_DEFAULT}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+        >
           {steps.map((step, idx) => (
             <motion.article
               key={idx}
-              {...scrollReveal}
-              whileHover={{ y: -6 }}
-              transition={{ duration: 0.25 }}
-              className={`relative p-7 sm:p-8 rounded-3xl border flex flex-col justify-between transition-all duration-300 group ${
+              variants={cardEntrance}
+              whileHover={shouldReduceMotion ? undefined : { y: -6, scale: 1.015 }}
+              transition={{ duration: 0.25, ease: CINEMATIC_EASE }}
+              className={`relative p-7 sm:p-8 rounded-3xl border flex flex-col justify-between transition-colors duration-300 group ${
                 isDarkMode
                   ? "bg-[#0c0d10] border-white/10 hover:border-white/25 shadow-xl shadow-black/60"
                   : "bg-white border-black/10 hover:border-black/25 shadow-md shadow-black/5"
@@ -154,7 +166,7 @@ export default function Process() {
               />
             </motion.article>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );

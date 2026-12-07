@@ -121,12 +121,13 @@ export default function IPhoneFrame({
                 fetchPriority="high"
                 className="block w-full h-auto max-w-none select-none"
                 style={{
-                  objectFit: "fill",
+                  objectFit: "contain",
+                  objectPosition: "top center",
                   imageRendering: "auto",
                   filter: "none",
-                  transform: "none",
+                  transform: "translateZ(0)",
                   opacity: 1,
-                  backfaceVisibility: "visible",
+                  backfaceVisibility: "hidden",
                 }}
               />
             )}

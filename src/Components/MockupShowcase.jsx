@@ -1,26 +1,38 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Sparkles,
   Layers,
   Maximize2,
   X,
-  Play,
-  Pause,
   Download,
   ZoomIn,
   ZoomOut,
   RotateCcw,
-  ExternalLink,
   ChevronRight,
-  ShieldCheck,
-  Cpu,
-  Palette,
-  CheckCircle2,
 } from "lucide-react";
 import MacBookFrame from "./Mockups/MacBookFrame";
 import IPhoneFrame from "./Mockups/IPhoneFrame";
 import { useTheme } from "./ThemeContext";
+
+/** Prefer integer zoom steps that stay readable without soft browser upscaling. */
+const ZOOM_MIN = 0.25;
+const ZOOM_MAX = 3;
+const ZOOM_STEP = 0.25;
+/** Cap automatic fit upscale so 1x mobile exports stay reasonably sharp on retina. */
+const FIT_UPSCALE_CAP = 2;
+
+const CRISP_IMG_STYLE = {
+  imageRendering: "auto",
+  WebkitBackfaceVisibility: "hidden",
+  backfaceVisibility: "hidden",
+  transform: "translateZ(0)",
+};
+
+function screenSrcSet(screen) {
+  if (!screen?.image1x || !screen?.image) return undefined;
+  return `${screen.image1x} 1x, ${screen.image} 2x`;
+}
 
 export default function MockupShowcase() {
   const { isDarkMode } = useTheme();
@@ -84,13 +96,116 @@ export default function MockupShowcase() {
   // 3 Featured UI/UX Applications
   const applications = [
   {
+    id: "nexora",
+    name: "Nexora Business Intelligence Dashboard",
+    client: "SaaS Business Intelligence",
+    tagline: "Clear insights. Confident decisions.",
+    subheadline:
+      "A unified workspace for understanding revenue, customers, transactions, and subscriptions.",
+    category: "UIUX Design",
+    deviceType: "macbook",
+    accentColor: "from-violet-500/20 to-indigo-500/10",
+    accentBorder: "border-violet-500/30",
+    pillColor: "bg-violet-500/10 text-violet-300 border-violet-500/20",
+    description:
+      "Business owners often have to switch between disconnected tools to understand revenue, customer behavior, and subscription health. Nexora brings those signals together so teams can make informed decisions without losing the bigger picture.",
+    highlights: [
+      "At-a-glance revenue, profit, customer, and subscription metrics",
+      "Customer directory, detailed profiles, and transaction management",
+      "Reports, team access, and workspace settings",
+    ],
+    techStack: ["SaaS Dashboard", "Product Design", "Figma", "Data Visualization"],
+    screens: [
+      {
+        id: "nexora-overview",
+        title: "Overview",
+        caption:
+          "A unified view of revenue, profit, customer growth, subscriptions, and recent transactions.",
+        image: "/Nexora/ui-2x/Dashboard Overview@2x.png",
+        image1x: "/Nexora/Dashboard Overview.png",
+        alt: "Nexora business intelligence dashboard overview",
+      },
+      {
+        id: "nexora-analytics",
+        title: "Analytics",
+        caption:
+          "Business performance trends and customer activity visualized for quick comparison.",
+        image: "/Nexora/ui-2x/Analytics@2x.png",
+        image1x: "/Nexora/Analytics.png",
+        alt: "Nexora analytics dashboard",
+      },
+      {
+        id: "nexora-customers",
+        title: "Customers",
+        caption:
+          "A searchable customer directory with clear account and activity details.",
+        image: "/Nexora/ui-2x/Customers@2x.png",
+        image1x: "/Nexora/Customers.png",
+        alt: "Nexora customer directory",
+      },
+      {
+        id: "nexora-customer-profile",
+        title: "Customer Profile",
+        caption:
+          "A focused customer record bringing profile information and account activity together.",
+        image: "/Nexora/ui-2x/Customer Profile@2x.png",
+        image1x: "/Nexora/Customer Profile.png",
+        alt: "Nexora customer profile dashboard",
+      },
+      {
+        id: "nexora-transactions",
+        title: "Transactions",
+        caption:
+          "Payment records organized by customer, amount, method, and transaction status.",
+        image: "/Nexora/ui-2x/Transactions@2x.png",
+        image1x: "/Nexora/Transactions.png",
+        alt: "Nexora transactions dashboard",
+      },
+      {
+        id: "nexora-subscriptions",
+        title: "Subscriptions",
+        caption:
+          "Subscription plans and account status presented in one management view.",
+        image: "/Nexora/ui-2x/Subscriptions@2x.png",
+        image1x: "/Nexora/Subscriptions.png",
+        alt: "Nexora subscriptions dashboard",
+      },
+      {
+        id: "nexora-reports",
+        title: "Reports",
+        caption:
+          "Business reporting tools for reviewing performance and sharing insights.",
+        image: "/Nexora/ui-2x/Reports@2x.png",
+        image1x: "/Nexora/Reports.png",
+        alt: "Nexora reports dashboard",
+      },
+      {
+        id: "nexora-team",
+        title: "Team Management",
+        caption: "A team workspace for managing members, roles, and access.",
+        image: "/Nexora/ui-2x/Team Management@2x.png",
+        image1x: "/Nexora/Team Management.png",
+        alt: "Nexora team management dashboard",
+      },
+      {
+        id: "nexora-settings",
+        title: "Settings",
+        caption:
+          "Workspace preferences and account configuration in a dedicated settings area.",
+        image: "/Nexora/ui-2x/Settings@2x.png",
+        image1x: "/Nexora/Settings.png",
+        alt: "Nexora workspace settings",
+      },
+    ],
+  },
+  {
     id: "skilconomy",
     name: "Skilconomy Digital Platform",
     client: "Skilconomy Ltd",
     tagline: "Building Skills. Enabling Technology. Creating Opportunities.",
     subheadline:
       "A Digital Ecosystem Connecting Technology Services, Practical Skills Development, and Innovation to Unlock Human Potential and Business Growth.",
-    category: "Digital Services & Skills Development",
+    category: "UIUX Design",
     deviceType: "macbook",
     accentColor: "from-blue-500/20 to-cyan-500/10",
     accentBorder: "border-blue-500/30",
@@ -115,7 +230,8 @@ export default function MockupShowcase() {
         title: "Skilconomy Ecosystem Homepage",
         caption:
           "The central digital entry point introducing Skilconomy's services, training, innovation initiatives, and wider ecosystem vision.",
-        image: "images/Homepage.png",
+        image: "images/ui-2x/Skilconomy Homepage@2x.jpg",
+        image1x: "images/skilleconomy/skilleconomy-homepage.jpg",
         alt: "Skilconomy Digital Ecosystem Homepage",
       },
       {
@@ -123,7 +239,8 @@ export default function MockupShowcase() {
         title: "Digital Services Platform",
         caption:
           "A structured service discovery experience helping businesses explore technology solutions, understand service offerings, and submit enquiries.",
-        image: "images/Services.png",
+        image: "images/ui-2x/Skilconomy Services@2x.jpg",
+        image1x: "images/skilleconomy/skilleconomy-services.jpg",
         alt: "Skilconomy Digital Services Platform",
       },
       {
@@ -131,24 +248,9 @@ export default function MockupShowcase() {
         title: "Skills Development Platform",
         caption:
           "A programme and cohort discovery experience supporting prospective learners through programme exploration, applications, and the admission journey.",
-        image: "images/Training.png",
+        image: "images/ui-2x/Skilconomy Training@2x.jpg",
+        image1x: "images/skilleconomy/skilleconomy-training.jpg",
         alt: "Skilconomy Training Platform",
-      },
-      {
-        id: "skilconomy-labs-detail",
-        title: "Labs Venture Protocol (SkillRun)",
-        caption:
-          "Follow-up labs venture blueprint detailing core telemetry pipelines, deterministic execution kernel, QA scenarios, and sandbox specs.",
-        image: "images/skilleconomy/skilleconomy-labs-detail.jpg",
-        alt: "Skilconomy Labs Venture Detail Protocol",
-      },
-      {
-        id: "skilconomy-insights-detail",
-        title: "Single Article & Architecture Blueprint",
-        caption:
-          "Follow-up technical insight page featuring the runtime architecture schematic, systemic bottleneck analysis, and execution frameworks.",
-        image: "images/skilleconomy/skilleconomy-insights-detail.jpg",
-        alt: "Skilconomy Insights Single Article Page",
       },
     ],
   },
@@ -160,7 +262,7 @@ export default function MockupShowcase() {
     tagline: "Connecting Skills to Opportunities.",
     subheadline:
       "A Human-Centered Skilled Collaboration Ecosystem Connecting Skilled Professionals, Clients, Projects, and Opportunities.",
-    category: "Skilled Collaboration & Opportunity Platform",
+    category: "UIUX Design",
     deviceType: "iphone",
     accentColor: "from-indigo-500/20 to-purple-500/10",
     accentBorder: "border-indigo-500/30",
@@ -185,7 +287,8 @@ export default function MockupShowcase() {
         title: "Social Jobbing Feed",
         caption:
           "A community-driven discovery experience showcasing skilled professionals, their activities, capabilities, and opportunities for collaboration.",
-        image: "images/SFeed - Home page Screen.png",
+        image: "images/ui-2x/SFeed - Home page Screen@2x.png",
+        image1x: "images/SFeed - Home page Screen.png",
         alt: "Skileman Social Jobbing Feed Screen",
       },
       {
@@ -193,7 +296,8 @@ export default function MockupShowcase() {
         title: "Skills Discovery & Matching",
         caption:
           "A skills-focused discovery concept designed to help clients identify professionals whose capabilities align with their needs.",
-        image: "images/Matching engine(searching).png",
+        image: "images/ui-2x/Matching engine(searching)@2x.png",
+        image1x: "images/Matching engine(searching).png",
         alt: "Skileman Skills Discovery and Matching Screen",
       },
       {
@@ -201,7 +305,8 @@ export default function MockupShowcase() {
         title: "Service Discovery & Booking",
         caption:
           "A guided experience for exploring service categories, discovering professionals, and initiating engagement for work opportunities.",
-        image: "images/Booking Onboarding.png",
+        image: "images/ui-2x/Booking Onboarding@2x.png",
+        image1x: "images/Booking Onboarding.png",
         alt: "Skileman Service Discovery and Booking Screen",
       },
       {
@@ -209,7 +314,8 @@ export default function MockupShowcase() {
         title: "Skileman Choice",
         caption:
           "A short-form visual showcase concept allowing skilled professionals to demonstrate their work, practical abilities, and craft.",
-        image: "images/Choice video.png",
+        image: "images/ui-2x/Choice video@2x.png",
+        image1x: "images/Choice video.png",
         alt: "Skileman Choice Skill Showcase Screen",
       },
       {
@@ -217,7 +323,8 @@ export default function MockupShowcase() {
         title: "Onboarding Experience",
         caption:
           "A welcoming mobile onboarding experience introducing Skileman's vision of connecting skilled people with clients and opportunities.",
-        image: "images/Onboarding-Splash Screen.png",
+        image: "images/ui-2x/Onboarding-Splash Screen@2x.png",
+        image1x: "images/Onboarding-Splash Screen.png",
         alt: "Skileman Onboarding Screen",
       },
     ],
@@ -230,7 +337,7 @@ export default function MockupShowcase() {
     tagline: "Human Value. Shared Participation. Collective Growth.",
     subheadline:
       "The Human Value, Project Participation, and Revenue Distribution Platform of the Skilconomy Ecosystem.",
-    category: "Human Value & Revenue Distribution",
+    category: "UIUX Design",
     deviceType: "iphone",
     accentColor: "from-emerald-500/20 to-teal-500/10",
     accentBorder: "border-emerald-500/30",
@@ -255,7 +362,8 @@ export default function MockupShowcase() {
         title: "Human Value & Revenue Dashboard",
         caption:
           "A centralized overview of participation, human-value contributions, project units, and revenue distribution information.",
-        image: "images/Dashboard-Home.png",
+        image: "images/ui-2x/Dashboard-Home@2x.png",
+        image1x: "images/Dashboard-Home.png",
         alt: "Shaarix Human Value and Revenue Dashboard",
       },
       {
@@ -263,7 +371,8 @@ export default function MockupShowcase() {
         title: "ShareTag Identity",
         caption:
           "A unique identity concept designed to associate participants with their contributions and participation across the ecosystem.",
-        image: "images/Share tag.png",
+        image: "images/ui-2x/Share tag@2x.png",
+        image1x: "images/Share tag.png",
         alt: "Shaarix ShareTag Identity Creation Screen",
       },
       {
@@ -271,7 +380,8 @@ export default function MockupShowcase() {
         title: "Account Access & Onboarding",
         caption:
           "A structured account access experience introducing participants to the Shaarix human-value and project-participation environment.",
-        image: "images/Auth Options.png",
+        image: "images/ui-2x/Auth Options@2x.png",
+        image1x: "images/Auth Options.png",
         alt: "Shaarix Authentication and Onboarding Screen",
       },
       {
@@ -279,7 +389,8 @@ export default function MockupShowcase() {
         title: "Brand Introduction",
         caption:
           "A visual introduction to Shaarix and its role in recognizing human value, enabling project participation, and supporting revenue distribution.",
-        image: "images/Onboarding Splash.png",
+        image: "images/ui-2x/Onboarding Splash@2x.png",
+        image1x: "images/Onboarding Splash.png",
         alt: "Shaarix Brand Splash Screen",
       },
     ],
@@ -287,15 +398,66 @@ export default function MockupShowcase() {
 ];
 
 
-  const [activeFilter, setActiveFilter] = useState("all"); // "all", "skilconomy", "skileman", "shaarix"
+  const activeFilter = "all";
   const [selectedScreens, setSelectedScreens] = useState({
     skilconomy: 0,
     skileman: 0,
     shaarix: 0,
   });
+  const [selectedApp, setSelectedApp] = useState(null);
+  const [modalScreenIndex, setModalScreenIndex] = useState(0);
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
   const [lightboxScreen, setLightboxScreen] = useState(null);
   const [zoomScale, setZoomScale] = useState(1);
+  const [lightboxNatural, setLightboxNatural] = useState({ width: 0, height: 0, density: 1 });
+  const lightboxViewportRef = useRef(null);
+
+  const openLightbox = (screen) => {
+    setLightboxNatural({ width: 0, height: 0, density: 1 });
+    setZoomScale(1);
+    setLightboxScreen(screen);
+  };
+
+  const lightboxDensity = (screen, naturalWidth) => {
+    if (screen?.image1x) return 2;
+    if (typeof screen?.image === "string" && screen.image.includes("@2x")) return 2;
+    // Treat very wide desktop captures as 1x; tiny phone exports stay 1x unless marked @2x.
+    return naturalWidth >= 1000 ? 1 : 1;
+  };
+
+  const handleLightboxImageLoad = (event) => {
+    const { naturalWidth, naturalHeight } = event.currentTarget;
+    const density = lightboxDensity(lightboxScreen, naturalWidth);
+    setLightboxNatural({ width: naturalWidth, height: naturalHeight, density });
+
+    const viewport = lightboxViewportRef.current;
+    if (!viewport || !naturalWidth || !naturalHeight) return;
+
+    // Zoom 100% = design CSS pixels (natural / density) so @2x assets stay sharp on retina.
+    const baseW = naturalWidth / density;
+    const baseH = naturalHeight / density;
+    const availableW = Math.max(viewport.clientWidth - 48, 120);
+    const availableH = Math.max(viewport.clientHeight - 48, 120);
+    const fitWidth = availableW / baseW;
+    const fitHeight = availableH / baseH;
+    // Tall full-page captures: fit width and scroll vertically (avoid horizontal overflow).
+    const isTallPage = baseH / baseW > 1.6;
+    const fit = isTallPage ? fitWidth : Math.min(fitWidth, fitHeight);
+    const upscaleCap = density === 1 && naturalWidth < 500 ? FIT_UPSCALE_CAP : 1;
+    const capped = Math.min(fit, upscaleCap);
+    // Keep precise fit — don't snap to 1 when rounding would collapse very small ratios.
+    let nextZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, capped));
+    const snapped = Math.round(nextZoom / ZOOM_STEP) * ZOOM_STEP;
+    if (snapped >= ZOOM_MIN && Math.abs(snapped - nextZoom) <= ZOOM_STEP / 2) {
+      nextZoom = snapped;
+    }
+    setZoomScale(+nextZoom.toFixed(2));
+  };
+
+  const lightboxDisplayWidth =
+    lightboxNatural.width > 0
+      ? Math.round((lightboxNatural.width / (lightboxNatural.density || 1)) * zoomScale)
+      : null;
 
   const filteredApps =
     activeFilter === "all"
@@ -309,9 +471,44 @@ export default function MockupShowcase() {
     }));
   };
 
+  const modalScreen = selectedApp?.screens[modalScreenIndex];
+
+  useEffect(() => {
+    if (!selectedApp && !lightboxScreen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [selectedApp, lightboxScreen]);
+
+  useEffect(() => {
+    if (!selectedApp) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        if (lightboxScreen) {
+          setLightboxScreen(null);
+        } else {
+          setSelectedApp(null);
+        }
+      } else if (event.key === "ArrowRight") {
+        setModalScreenIndex((index) => (index + 1) % selectedApp.screens.length);
+      } else if (event.key === "ArrowLeft") {
+        setModalScreenIndex(
+          (index) => (index - 1 + selectedApp.screens.length) % selectedApp.screens.length,
+        );
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedApp, lightboxScreen]);
+
   return (
     <div
-      className={`relative py-16 sm:py-20 px-4 sm:px-8 lg:px-12 overflow-hidden border-t ${theme.section}`}
+      
     >
       {/* Studio Lighting Background */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
@@ -345,87 +542,77 @@ export default function MockupShowcase() {
       </div>
 
       <div className="relative max-w-7xl mx-auto z-10">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14 sm:mb-20">
-          <div className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider border mb-4 shadow-sm backdrop-blur-md ${theme.badge}`}>
-            <Sparkles size={13} className={theme.muted} />
-            <span>Featured Product Showcase</span>
-          </div>
-
-          <h2 className={`text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight ${theme.heading}`}>
-            Featured UI/UX{" "}
-            <span className={`font-editorial italic font-normal text-4xl sm:text-6xl md:text-7xl ${theme.headingAccent}`}>
-              Applications
-            </span>
-          </h2>
-
-          <p className={`mt-4 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed ${theme.body}`}>
-            Three signature digital platforms rendered flat inside realistic
-            dark-framed Apple device mockups (MacBook Pro & iPhone 16 Pro) on a
-            dark slate studio stage with crisp lighting.
-          </p>
-        </div>
-
-        {/* Studio Filter Controls */}
-        <div className={`flex flex-col sm:flex-row items-center justify-between gap-4 p-3 rounded-2xl backdrop-blur-xl border shadow-xl mb-14 ${theme.controls}`}>
-          {/* App Filter Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
-            <button
-              onClick={() => setActiveFilter("all")}
-              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all ${
-                activeFilter === "all"
-                  ? `${theme.activeControl} font-semibold shadow-md`
-                  : `border ${theme.inactiveControl}`
-              }`}
-            >
-              All Applications ({applications.length})
-            </button>
-
-            {applications.map((app) => {
-              const isActive = activeFilter === app.id;
-              return (
-                <button
-                  key={app.id}
-                  onClick={() => setActiveFilter(app.id)}
-                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all ${
-                    isActive
-                      ? `${theme.activeControl} font-semibold shadow-md`
-                      : `border ${theme.inactiveControl}`
-                  }`}
-                >
-                  {app.name}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Auto-Scroll Toggle */}
-          <button
-            onClick={() => setIsAutoScrolling((prev) => !prev)}
-            aria-pressed={isAutoScrolling}
-            aria-label={
-              isAutoScrolling
-                ? "Pause automatic screen scrolling"
-                : "Start automatic screen scrolling"
-            }
-            className={`flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs font-medium transition-all ${
-              isAutoScrolling
-                ? theme.activeScroll
-                : theme.inactiveScroll
-            }`}
-            title={isAutoScrolling ? "Pause Auto Scroll" : "Start Auto Scroll"}
-          >
-            {isAutoScrolling ? <Pause size={13} /> : <Play size={13} />}
-            <span>Auto Scroll</span>
-            <span className="text-[10px] opacity-70">
-              {isAutoScrolling ? "ON" : "OFF"}
-            </span>
-          </button>
-        </div>
+       
 
         {/* Featured Applications Grid Section */}
-        <div className="space-y-16 lg:space-y-24">
-          {filteredApps.map((app, appIdx) => {
+        {activeFilter === "all" ? (
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-10">
+            {applications.map((app, appIdx) => (
+              <motion.button
+                key={app.id}
+                type="button"
+                onClick={() => {
+                  setSelectedApp(app);
+                  setModalScreenIndex(0);
+                }}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 0.55, delay: appIdx * 0.08 }}
+                whileHover={{ y: -5 }}
+                aria-label={`Open ${app.name} mockup`}
+                className={`group overflow-hidden rounded-3xl border text-left shadow-xl transition-colors ${theme.card}`}
+              >
+                <div className="relative aspect-[16/10] overflow-hidden bg-slate-900/10">
+                  <img
+                    src={app.screens[0].image1x || app.screens[0].image}
+                    alt={app.screens[0].alt}
+                    className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                    style={CRISP_IMG_STYLE}
+                    loading={appIdx === 0 ? "eager" : "lazy"}
+                    fetchPriority={appIdx === 0 ? "high" : "auto"}
+                    decoding="async"
+                  />
+                  <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/70 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+                    {app.category}
+                  </span>
+                </div>
+
+                <div className="p-6 sm:p-7">
+                  <span className={`mb-2 block text-xs font-mono uppercase tracking-wider ${theme.muted}`}>
+                    {app.client}
+                  </span>
+                  <h3 className={`mb-2.5 text-xl font-bold tracking-tight sm:text-2xl ${theme.title}`}>
+                    {app.name}
+                  </h3>
+                  <p className={`mb-4 line-clamp-3 text-sm leading-relaxed ${theme.body}`}>
+                    {app.description}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {app.techStack.slice(0, 4).map((tech) => (
+                      <span
+                        key={tech}
+                        className={`rounded-md border px-2.5 py-0.5 text-[11px] font-medium ${theme.chip}`}
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                  <div className={`mt-6 flex items-center justify-between border-t border-dashed pt-4 text-xs font-semibold ${theme.divider} ${theme.title}`}>
+                    <span>Explore Case Study</span>
+                    <ChevronRight
+                      size={14}
+                      className="transition-transform group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+              </motion.button>
+            ))}
+          </div>
+        ) : (
+          <div className="space-y-16 lg:space-y-24">
+            {filteredApps.map((app, appIdx) => {
             const currentScreenIdx = selectedScreens[app.id] || 0;
             const currentScreen = app.screens[currentScreenIdx] || app.screens[0];
             const isMacBook = app.deviceType === "macbook";
@@ -440,10 +627,7 @@ export default function MockupShowcase() {
                 className={`relative rounded-3xl p-6 sm:p-10 lg:p-12 border shadow-2xl backdrop-blur-xl overflow-hidden ${theme.card}`}
               >
                 {/* Subtle Ambient Backlight Glow for this card */}
-                <div
-                  className={`absolute -top-24 -right-24 w-96 h-96 rounded-full blur-[140px] pointer-events-none opacity-20 bg-gradient-to-br ${app.accentColor}`}
-                />
-
+               
                 {/* Card Header Info */}
                 <div className={`flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-8 border-b mb-10 ${theme.divider}`}>
                   <div>
@@ -524,8 +708,8 @@ export default function MockupShowcase() {
                               <span>{screen.title}</span>
                             </button>
                           );
-                        })}
-                      </div>
+                          })}
+                        </div>
                     </div>
                   </div>
 
@@ -601,14 +785,11 @@ export default function MockupShowcase() {
                       </div>
 
                       <button
-                        onClick={() => {
-                          setZoomScale(1);
-                          setLightboxScreen(currentScreen);
-                        }}
+                        onClick={() => openLightbox(currentScreen)}
                         className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-medium transition-all shadow-sm shrink-0 ${theme.action}`}
                       >
                         <Maximize2 size={13} />
-                        <span>Inspect 4K</span>
+                        <span>Inspect</span>
                       </button>
                     </div>
                   </div>
@@ -617,7 +798,157 @@ export default function MockupShowcase() {
             );
           })}
         </div>
+        )}
       </div>
+
+      <AnimatePresence>
+        {selectedApp && modalScreen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSelectedApp(null)}
+              className={`absolute inset-0 backdrop-blur-xl ${isDarkMode ? "bg-slate-950/85" : "bg-slate-900/50"}`}
+            />
+
+            <motion.section
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="mockup-project-title"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 16 }}
+              onClick={(event) => event.stopPropagation()}
+              className={`relative z-10 flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border shadow-2xl ${theme.lightbox}`}
+            >
+              <header className={`flex items-start justify-between gap-4 border-b px-5 py-4 sm:px-7 ${theme.lightboxHeader}`}>
+                <div className="min-w-0">
+                  <span className={`mb-1 block text-[10px] font-mono uppercase tracking-widest ${theme.muted}`}>
+                    {selectedApp.client} · {selectedApp.category}
+                  </span>
+                  <h2 id="mockup-project-title" className={`text-lg font-bold sm:text-2xl ${theme.heading}`}>
+                    {selectedApp.name}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedApp(null)}
+                  aria-label="Close project showcase"
+                  className={`shrink-0 rounded-full p-2 transition-colors ${theme.lightboxLink}`}
+                >
+                  <X size={18} />
+                </button>
+              </header>
+
+              <div className="overflow-y-auto p-4 sm:p-6 lg:p-8">
+                <div className="grid gap-7 lg:grid-cols-[1.4fr_0.8fr] lg:gap-10">
+                  <div className="min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => openLightbox(modalScreen)}
+                      aria-label={`Inspect ${modalScreen.title} at full size`}
+                      className={`flex h-[35vh] min-h-56 max-h-[34rem] w-full items-center justify-center overflow-hidden rounded-2xl border p-2 sm:h-[48vh] sm:p-4 ${theme.lightboxViewport} ${theme.divider}`}
+                    >
+                      <img
+                        key={modalScreen.id}
+                        src={modalScreen.image}
+                        srcSet={screenSrcSet(modalScreen)}
+                        alt={modalScreen.alt}
+                        className="max-h-full max-w-full h-auto w-auto object-contain"
+                        style={CRISP_IMG_STYLE}
+                        loading="eager"
+                        fetchPriority="high"
+                        decoding="async"
+                        sizes="(max-width: 1024px) 90vw, 640px"
+                      />
+                    </button>
+                    <div className="mt-4 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className={`truncate text-sm font-semibold ${theme.title}`}>
+                          {modalScreen.title}
+                        </h3>
+                        <p className={`mt-1 text-xs leading-relaxed ${theme.muted}`}>
+                          {modalScreen.caption}
+                        </p>
+                      </div>
+                      <span className={`shrink-0 text-xs tabular-nums ${theme.muted}`}>
+                        {modalScreenIndex + 1} / {selectedApp.screens.length}
+                      </span>
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4">
+                      {selectedApp.screens.map((screen, index) => (
+                        <button
+                          key={screen.id}
+                          type="button"
+                          onClick={() => setModalScreenIndex(index)}
+                          aria-pressed={modalScreenIndex === index}
+                          aria-label={`Show ${screen.title}`}
+                          className={`group overflow-hidden rounded-xl border text-left transition-colors ${
+                            modalScreenIndex === index
+                              ? "border-slate-400 ring-2 ring-slate-400/30"
+                              : theme.divider
+                          }`}
+                        >
+                          <img
+                            src={screen.image1x || screen.image}
+                            srcSet={screenSrcSet(screen)}
+                            alt=""
+                            className="aspect-[4/3] w-full bg-slate-900/10 object-cover object-top"
+                            style={CRISP_IMG_STYLE}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                          <span className={`block truncate px-2 py-1.5 text-[10px] ${theme.muted}`}>
+                            {screen.title}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-6">
+                    <div>
+                      <p className={`mb-2 text-[10px] font-mono uppercase tracking-widest ${theme.muted}`}>
+                        Product overview
+                      </p>
+                      <p className={`text-sm leading-relaxed ${theme.body}`}>
+                        {selectedApp.description}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className={`mb-3 text-[10px] font-mono uppercase tracking-widest ${theme.muted}`}>
+                        Project highlights
+                      </p>
+                      <ul className={`space-y-3 text-sm leading-relaxed ${theme.body}`}>
+                        {selectedApp.highlights.map((highlight) => (
+                          <li key={highlight} className="flex items-start gap-2.5">
+                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400" />
+                            <span>{highlight}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {selectedApp.techStack.map((tech) => (
+                        <span
+                          key={tech}
+                          className={`rounded-md border px-2.5 py-1 text-[11px] font-medium ${theme.chip}`}
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.section>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* 4K Ultra-Sharp Lightbox Modal */}
       <AnimatePresence>
@@ -632,10 +963,10 @@ export default function MockupShowcase() {
             />
 
             <motion.div
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              className={`relative z-10 max-w-6xl max-h-[92vh] w-full rounded-3xl border overflow-hidden shadow-2xl flex flex-col ${theme.lightbox}`}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              className={`relative z-10 max-w-7xl max-h-[94vh] w-full rounded-3xl border overflow-hidden shadow-2xl flex flex-col ${theme.lightbox}`}
             >
               {/* Header / Controls */}
               <div className={`p-4 px-6 border-b flex flex-wrap items-center justify-between gap-4 ${theme.lightboxHeader}`}>
@@ -643,7 +974,10 @@ export default function MockupShowcase() {
                   <h4 className={`text-sm font-bold flex items-center gap-2 ${theme.heading}`}>
                     <span>{lightboxScreen.title}</span>
                     <span className={`text-[11px] font-mono font-normal px-2 py-0.5 rounded border ${theme.lightboxBadge}`}>
-                      Unaltered Screen
+                      Native Resolution
+                      {lightboxNatural.width
+                        ? ` · ${lightboxNatural.width}×${lightboxNatural.height}`
+                        : ""}
                     </span>
                   </h4>
                   <p className={`text-xs ${theme.muted}`}>
@@ -652,10 +986,12 @@ export default function MockupShowcase() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  {/* Zoom Controls */}
+                  {/* Zoom Controls — size via width, not CSS transform (avoids soft upscaling) */}
                   <div className={`flex items-center gap-1 border rounded-full p-1 ${theme.lightboxControls}`}>
                     <button
-                      onClick={() => setZoomScale((prev) => Math.max(0.75, prev - 0.25))}
+                      onClick={() =>
+                        setZoomScale((prev) => Math.max(ZOOM_MIN, +(prev - ZOOM_STEP).toFixed(2)))
+                      }
                       className={`p-1.5 rounded-full transition-colors ${theme.lightboxButton}`}
                       title="Zoom Out"
                     >
@@ -665,16 +1001,29 @@ export default function MockupShowcase() {
                       {Math.round(zoomScale * 100)}%
                     </span>
                     <button
-                      onClick={() => setZoomScale((prev) => Math.min(2.5, prev + 0.25))}
+                      onClick={() =>
+                        setZoomScale((prev) => Math.min(ZOOM_MAX, +(prev + ZOOM_STEP).toFixed(2)))
+                      }
                       className={`p-1.5 rounded-full transition-colors ${theme.lightboxButton}`}
                       title="Zoom In"
                     >
                       <ZoomIn size={14} />
                     </button>
                     <button
-                      onClick={() => setZoomScale(1)}
+                      onClick={() => {
+                        if (lightboxViewportRef.current && lightboxNatural.width) {
+                          handleLightboxImageLoad({
+                            currentTarget: {
+                              naturalWidth: lightboxNatural.width,
+                              naturalHeight: lightboxNatural.height,
+                            },
+                          });
+                        } else {
+                          setZoomScale(1);
+                        }
+                      }}
                       className={`p-1.5 rounded-full transition-colors ${theme.lightboxButton}`}
-                      title="Reset Zoom"
+                      title="Fit to viewport (sharp)"
                     >
                       <RotateCcw size={13} />
                     </button>
@@ -701,25 +1050,30 @@ export default function MockupShowcase() {
                 </div>
               </div>
 
-              {/* Viewport */}
-              <div className={`flex-1 overflow-auto p-4 sm:p-8 flex justify-center items-start ${theme.lightboxViewport}`}>
-                <div
+              {/* Viewport: natural-pixel width × zoom (no transform:scale, no forced max-w stretch) */}
+              <div
+                ref={lightboxViewportRef}
+                className={`flex-1 min-h-[50vh] overflow-auto p-4 sm:p-6 flex justify-center items-start ${theme.lightboxViewport}`}
+              >
+                <img
+                  key={lightboxScreen.image}
+                  src={lightboxScreen.image}
+                  alt={lightboxScreen.alt || lightboxScreen.title}
+                  onLoad={handleLightboxImageLoad}
+                  className="block mx-auto rounded-lg shadow-2xl select-none"
+                  decoding="async"
+                  fetchPriority="high"
+                  draggable={false}
+                  // Always load the highest-res asset in the inspect view (avoid density downshift).
                   style={{
-                    transform: `scale(${zoomScale})`,
-                    transformOrigin: "top center",
-                    transition: "transform 0.2s ease-out",
+                    ...CRISP_IMG_STYLE,
+                    // Before fit calc: stay within viewport. After: use zoom width (may exceed when zooming in).
+                    width: lightboxDisplayWidth ? `${lightboxDisplayWidth}px` : "100%",
+                    maxWidth: lightboxDisplayWidth ? "none" : "100%",
+                    height: "auto",
+                    transition: "width 0.15s ease-out",
                   }}
-                  className="max-w-4xl w-full"
-                >
-                  <img
-                    src={lightboxScreen.image}
-                    alt={lightboxScreen.title}
-                    className="w-full h-auto mx-auto rounded-lg shadow-2xl block"
-                    style={{
-                      imageRendering: "-webkit-optimize-contrast",
-                    }}
-                  />
-                </div>
+                />
               </div>
             </motion.div>
           </div>
