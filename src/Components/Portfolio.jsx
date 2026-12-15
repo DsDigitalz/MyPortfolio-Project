@@ -203,8 +203,7 @@ export default function Portfolio() {
         {
           src: "/Nexora/Team Management.png",
           title: "Team Management",
-          caption:
-            "A team workspace for managing members, roles, and access.",
+          caption: "A team workspace for managing members, roles, and access.",
         },
         {
           src: "/Nexora/Settings.png",
@@ -217,7 +216,7 @@ export default function Portfolio() {
     {
       id: "savvyshopper",
       imgSrc: "savvyshopper.png",
-      category: "FRONTEND WEB DEV",
+      category: "FRONTEND DEVELOPMENT",
       type: "frontend",
       title: "SavvyShopper E-Commerce",
       client: "Modern Retail",
@@ -229,7 +228,7 @@ export default function Portfolio() {
     {
       id: "data-dashboard",
       imgSrc: "data-dashboard.png",
-      category: "FRONTEND WEB DEV",
+      category: "FRONTEND DEVELOPMENT",
       type: "frontend",
       title: "AI Analytics Dashboard",
       client: "Data Analytics Platform",
@@ -237,6 +236,38 @@ export default function Portfolio() {
         "Integrated external analytics APIs to build a real-time data dashboard with interactive visualizers, metric cards, and responsive controls.",
       link: "https://data-dashboard-henna-nu.vercel.app/",
       tags: ["React", "Analytics API", "Recharts", "TailwindCSS"],
+    },
+    {
+      id: "event-website",
+      imgSrc: "monkevents.png",
+      category: "FRONTEND DEVELOPMENT",
+      type: "frontend",
+      title: "Monks Event — Tech Conference",
+      client: "Monks Event",
+      description:
+        "A bold event website for a three-day technology conference, bringing its speakers, schedule, ticket information, and event atmosphere together. The conference is set for December 15–17, 2027, at National IT Hall.",
+      link: "https://monkevent.netlify.app/",
+      tags: ["React", "TailwindCSS", "Framer Motion", "Netlify"],
+    },
+
+    {
+      id: "ai-content-studio",
+      imgSrc: "aicontent.png",
+      category: "FRONTEND DEVELOPMENT",
+      type: "frontend",
+      title: "AI Content Studio",
+      client: "Apexium Technologies Ltd.",
+      description:
+        "A context-aware AI workspace for creating marketing copy, social posts, campaign ideas, and long-form content. Choose a model and tone, start from prompt suggestions, and review generated drafts alongside conversation history, with options to copy, download, or save content.",
+      link: "https://apexium-ai-content-studio-phi.vercel.app//",
+      tags: [
+        "Next.js",
+        "Tailwind CSS",
+        "Multi-Model AI",
+        "Prompt Templates",
+        "Content Workflow",
+        "Vercel",
+      ],
     },
     {
       id: "helpliq",
@@ -496,17 +527,19 @@ export default function Portfolio() {
                       </div>
 
                       {/* Top-Right Indicator Icon */}
-                      <div className="absolute top-4 right-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                        <div
-                          className={`p-2.5 rounded-full backdrop-blur-md shadow-md border ${
-                            isDarkMode
-                              ? "bg-black/80 text-white border-white/20"
-                              : "bg-white/90 text-black border-black/10"
-                          }`}
-                        >
-                          <ExternalLink size={13} />
+                      {project.link && (
+                        <div className="absolute top-4 right-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                          <div
+                            className={`p-2.5 rounded-full backdrop-blur-md shadow-md border ${
+                              isDarkMode
+                                ? "bg-black/80 text-white border-white/20"
+                                : "bg-white/90 text-black border-black/10"
+                            }`}
+                          >
+                            <ExternalLink size={13} />
+                          </div>
                         </div>
-                      </div>
+                      )}
                     </div>
 
                     {/* Card Content Details */}
@@ -563,7 +596,9 @@ export default function Portfolio() {
                           isDarkMode ? "text-white" : "text-black"
                         }`}
                       >
-                        Explore Live Product
+                        {project.link
+                          ? "Explore Live Product"
+                          : "View Project Details"}
                       </span>
                       <ArrowUpRight
                         size={14}
