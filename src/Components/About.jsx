@@ -23,6 +23,8 @@ export default function About() {
       icon: <Layers size={14} />,
       skills: [
         "Figma",
+        "Adobe XD",
+        "Framer",
         "UI/UX Design",
         "Design Systems",
         "Prototyping",
