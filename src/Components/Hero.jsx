@@ -12,14 +12,12 @@ export default function Hero() {
 
   // Slideshow frames for the inline pill
   const mockupSlides = [
-    { src: "images/skilleconomy/skilleconomy-main.jpg", alt: "Skilleconomy Platform" },
-    { src: "images/Dashboard-Home.png", alt: "Shaarix App" },
-    { src: "images/SFeed - Home page Screen.png", alt: "Skileman App" },
+   
+    { src: "helpliq.png", alt: "Shaarix App" },
     { src: "images/skilleconomy/skilleconomy-services.jpg", alt: "Service Catalogue" },
-    { src: "images/skilleconomy/skilleconomy-academy.jpg", alt: "Skills Academy" },
+    { src: "images/Dashboard-Home.png", alt: "Shaarix App" },
     { src: "skileman/Frame 1228.png", alt: "Skileman Platform" },
-    { src: "Dashboard2.png", alt: "Betternship App" },
-    { src: "Dashboard.png", alt: "Healthcare App" },
+   
   ];
 
   const [currentSlide, setCurrentSlide] = useState(0);

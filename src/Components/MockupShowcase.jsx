@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   Sparkles,
   Layers,
@@ -10,6 +10,7 @@ import {
   ZoomOut,
   RotateCcw,
   ChevronRight,
+  ArrowUpRight,
 } from "lucide-react";
 import MacBookFrame from "./Mockups/MacBookFrame";
 import IPhoneFrame from "./Mockups/IPhoneFrame";
@@ -34,368 +35,456 @@ function screenSrcSet(screen) {
   return `${screen.image1x} 1x, ${screen.image} 2x`;
 }
 
+/** Concise domain pills shown on the title row matching the editorial gallery style. */
+const DOMAIN_PILLS = {
+  nexora: ["SaaS", "Analytics"],
+  skilconomy: ["EdTech", "Platform"],
+  skileman: ["Marketplace", "App"],
+  shaarix: ["Fintech", "App"],
+};
+
+/**
+ * Art-directed realistic hardware composition inside each neutral studio mockup stage.
+ * Uses the project's actual UI screens without altering colors or cropping mobile apps.
+ */
+function DeviceMockupStage({ app }) {
+  const primary = app.screens[0];
+  const secondary = app.screens[1] || app.screens[0];
+  const isMobile = app.deviceType === "iphone";
+
+  if (isMobile) {
+    return (
+      <div className="pointer-events-none relative flex h-full w-full items-center justify-center px-6 pt-5 pb-2">
+        <div className="relative flex w-full max-w-[330px] items-center justify-center sm:max-w-[380px]">
+          {/* Secondary Angled Smartphone (Back / Right) */}
+          <div className="w-[41%] translate-x-7 translate-y-5 rotate-[8deg] opacity-95 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-9 group-hover:rotate-[10deg]">
+            <div className="overflow-hidden">
+              <IPhoneFrame
+                src={secondary.image}
+                alt={secondary.alt}
+                isAutoScrolling={false}
+              />
+            </div>
+          </div>
+
+          {/* Primary Hero Smartphone (Front / Left) */}
+          <div className="relative z-10 w-[45%] -translate-x-9 -translate-y-1 -rotate-[5deg] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-x-11 group-hover:-rotate-[3deg] group-hover:scale-[1.03]">
+            <div className="overflow-hidden">
+              <IPhoneFrame
+                src={primary.image}
+                alt={primary.alt}
+                isAutoScrolling={false}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Landscape desktop / laptop SaaS composition with overlapping secondary tablet screen
+  const overlapScreen =
+    app.id === "skilconomy" && app.screens[2] ? app.screens[2] : secondary;
+
+  return (
+    <div className="pointer-events-none relative flex h-full w-full items-center justify-center px-5 py-5 sm:px-8 sm:py-6">
+      <div className="relative flex w-full max-w-[460px] items-center justify-center">
+        {/* Primary MacBook Frame */}
+        <div className="w-[88%] -translate-x-4 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025] group-hover:-translate-y-0.5">
+          <MacBookFrame
+            src={primary.image}
+            alt={primary.alt}
+            isAutoScrolling={false}
+          />
+        </div>
+
+        {/* Overlapping Secondary Display Tablet */}
+        {overlapScreen && (
+          <div className="absolute -right-1 bottom-2 z-10 w-[42%] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1.5 group-hover:-translate-y-1 group-hover:scale-[1.04] sm:-right-2">
+            <div className="rounded-[12px] border border-white/15 bg-gradient-to-b from-[#2f323b] via-[#191b22] to-[#0d0e12] p-[4px] shadow-[0_20px_45px_-10px_rgba(0,0,0,0.75)] sm:rounded-[15px] sm:p-[6px]">
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[8px] border border-black bg-[#08090d] sm:rounded-[10px]">
+                <img
+                  src={overlapScreen.image1x || overlapScreen.image}
+                  srcSet={screenSrcSet(overlapScreen)}
+                  alt={overlapScreen.alt}
+                  draggable={false}
+                  loading="lazy"
+                  decoding="async"
+                  className="block h-full w-full object-cover object-top"
+                  style={CRISP_IMG_STYLE}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function MockupShowcase() {
   const { isDarkMode } = useTheme();
+  const shouldReduceMotion = useReducedMotion();
   const theme = isDarkMode
     ? {
-        section: "bg-gradient-to-b from-[#0b0f17] via-[#0f172a] to-[#080c14] text-slate-100 border-slate-800/80",
-        badge: "bg-slate-800/60 border-slate-700/60 text-slate-300",
-        heading: "text-white",
-        headingAccent: "text-slate-300",
-        body: "text-slate-400",
-        controls: "bg-[#111827]/80 border-slate-800",
-        activeControl: "bg-slate-100 text-slate-900",
-        inactiveControl: "bg-slate-800/40 text-slate-400 hover:text-white hover:bg-slate-800/80 border-slate-700/40",
-        activeScroll: "bg-slate-700/50 border-slate-600 text-slate-100",
-        inactiveScroll: "bg-slate-800/40 border-slate-700/50 text-slate-400 hover:text-white",
-        card: "bg-[#0e1422]/80 border-slate-800",
-        divider: "border-slate-800/80",
-        muted: "text-slate-400",
-        title: "text-white",
-        panel: "bg-slate-900/60 border-slate-800",
-        panelLabel: "text-slate-500",
-        panelText: "text-slate-300",
-        chip: "bg-slate-900/90 border-slate-800 text-slate-300",
-        action: "bg-slate-800/80 hover:bg-slate-700 text-slate-200 hover:text-white border-slate-700/60",
-        lightbox: "bg-[#0d131f] border-slate-800",
-        lightboxHeader: "bg-[#111827]/80 border-slate-800",
-        lightboxBadge: "bg-slate-800 text-slate-300 border-slate-700/50",
-        lightboxControls: "bg-slate-900 border-slate-800",
-        lightboxButton: "text-slate-400 hover:text-white hover:bg-slate-800",
-        lightboxViewport: "bg-[#090d15]",
-        lightboxLink: "bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700",
-      }
+      section: "bg-gradient-to-b from-[#0b0f17] via-[#0f172a] to-[#080c14] text-slate-100 border-slate-800/80",
+      badge: "bg-slate-800/60 border-slate-700/60 text-slate-300",
+      heading: "text-white",
+      headingAccent: "text-slate-300",
+      body: "text-slate-400",
+      controls: "bg-[#111827]/80 border-slate-800",
+      activeControl: "bg-slate-100 text-slate-900",
+      inactiveControl: "bg-slate-800/40 text-slate-400 hover:text-white hover:bg-slate-800/80 border-slate-700/40",
+      activeScroll: "bg-slate-700/50 border-slate-600 text-slate-100",
+      inactiveScroll: "bg-slate-800/40 border-slate-700/50 text-slate-400 hover:text-white",
+      card: "bg-[#0e1422]/80 border-slate-800",
+      divider: "border-slate-800/80",
+      muted: "text-slate-400",
+      title: "text-white",
+      panel: "bg-slate-900/60 border-slate-800",
+      panelLabel: "text-slate-500",
+      panelText: "text-slate-300",
+      chip: "bg-slate-900/90 border-slate-800 text-slate-300",
+      action: "bg-slate-800/80 hover:bg-slate-700 text-slate-200 hover:text-white border-slate-700/60",
+      lightbox: "bg-[#0d131f] border-slate-800",
+      lightboxHeader: "bg-[#111827]/80 border-slate-800",
+      lightboxBadge: "bg-slate-800 text-slate-300 border-slate-700/50",
+      lightboxControls: "bg-slate-900 border-slate-800",
+      lightboxButton: "text-slate-400 hover:text-white hover:bg-slate-800",
+      lightboxViewport: "bg-[#090d15]",
+      lightboxLink: "bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700",
+    }
     : {
-        section: "bg-gradient-to-b from-stone-50 via-white to-stone-100 text-slate-900 border-stone-200",
-        badge: "bg-white/80 border-slate-200 text-slate-700",
-        heading: "text-slate-950",
-        headingAccent: "text-slate-600",
-        body: "text-slate-600",
-        controls: "bg-white/85 border-slate-200",
-        activeControl: "bg-slate-900 text-white",
-        inactiveControl: "bg-slate-100 text-slate-600 hover:text-slate-950 hover:bg-slate-200 border-slate-200",
-        activeScroll: "bg-slate-200 border-slate-300 text-slate-900",
-        inactiveScroll: "bg-white border-slate-300 text-slate-600 hover:text-slate-950",
-        card: "bg-white/85 border-slate-200",
-        divider: "border-slate-200",
-        muted: "text-slate-600",
-        title: "text-slate-950",
-        panel: "bg-slate-50 border-slate-200",
-        panelLabel: "text-slate-500",
-        panelText: "text-slate-700",
-        chip: "bg-white border-slate-200 text-slate-700",
-        action: "bg-slate-100 hover:bg-slate-200 text-slate-800 hover:text-slate-950 border-slate-300",
-        lightbox: "bg-white border-slate-200",
-        lightboxHeader: "bg-slate-50 border-slate-200",
-        lightboxBadge: "bg-slate-100 text-slate-700 border-slate-200",
-        lightboxControls: "bg-slate-100 border-slate-200",
-        lightboxButton: "text-slate-600 hover:text-slate-950 hover:bg-slate-200",
-        lightboxViewport: "bg-slate-100",
-        lightboxLink: "bg-slate-100 text-slate-700 hover:text-slate-950 hover:bg-slate-200",
-      };
+      section: "bg-gradient-to-b from-stone-50 via-white to-stone-100 text-slate-900 border-stone-200",
+      badge: "bg-white/80 border-slate-200 text-slate-700",
+      heading: "text-slate-950",
+      headingAccent: "text-slate-600",
+      body: "text-slate-600",
+      controls: "bg-white/85 border-slate-200",
+      activeControl: "bg-slate-900 text-white",
+      inactiveControl: "bg-slate-100 text-slate-600 hover:text-slate-950 hover:bg-slate-200 border-slate-200",
+      activeScroll: "bg-slate-200 border-slate-300 text-slate-900",
+      inactiveScroll: "bg-white border-slate-300 text-slate-600 hover:text-slate-950",
+      card: "bg-white/85 border-slate-200",
+      divider: "border-slate-200",
+      muted: "text-slate-600",
+      title: "text-slate-950",
+      panel: "bg-slate-50 border-slate-200",
+      panelLabel: "text-slate-500",
+      panelText: "text-slate-700",
+      chip: "bg-white border-slate-200 text-slate-700",
+      action: "bg-slate-100 hover:bg-slate-200 text-slate-800 hover:text-slate-950 border-slate-300",
+      lightbox: "bg-white border-slate-200",
+      lightboxHeader: "bg-slate-50 border-slate-200",
+      lightboxBadge: "bg-slate-100 text-slate-700 border-slate-200",
+      lightboxControls: "bg-slate-100 border-slate-200",
+      lightboxButton: "text-slate-600 hover:text-slate-950 hover:bg-slate-200",
+      lightboxViewport: "bg-slate-100",
+      lightboxLink: "bg-slate-100 text-slate-700 hover:text-slate-950 hover:bg-slate-200",
+    };
   // 3 Featured UI/UX Applications
   const applications = [
-  {
-    id: "nexora",
-    name: "Nexora Business Intelligence Dashboard",
-    client: "SaaS Business Intelligence",
-    tagline: "Clear insights. Confident decisions.",
-    subheadline:
-      "A unified workspace for understanding revenue, customers, transactions, and subscriptions.",
-    category: "UIUX Design",
-    deviceType: "macbook",
-    accentColor: "from-violet-500/20 to-indigo-500/10",
-    accentBorder: "border-violet-500/30",
-    pillColor: "bg-violet-500/10 text-violet-300 border-violet-500/20",
-    description:
-      "Business owners often have to switch between disconnected tools to understand revenue, customer behavior, and subscription health. Nexora brings those signals together so teams can make informed decisions without losing the bigger picture.",
-    highlights: [
-      "At-a-glance revenue, profit, customer, and subscription metrics",
-      "Customer directory, detailed profiles, and transaction management",
-      "Reports, team access, and workspace settings",
-    ],
-    techStack: ["SaaS Dashboard", "Product Design", "Figma", "Data Visualization"],
-    screens: [
-      {
-        id: "nexora-overview",
-        title: "Overview",
-        caption:
-          "A unified view of revenue, profit, customer growth, subscriptions, and recent transactions.",
-        image: "/Nexora/ui-2x/Dashboard Overview@2x.png",
-        image1x: "/Nexora/Dashboard Overview.png",
-        alt: "Nexora business intelligence dashboard overview",
-      },
-      {
-        id: "nexora-analytics",
-        title: "Analytics",
-        caption:
-          "Business performance trends and customer activity visualized for quick comparison.",
-        image: "/Nexora/ui-2x/Analytics@2x.png",
-        image1x: "/Nexora/Analytics.png",
-        alt: "Nexora analytics dashboard",
-      },
-      {
-        id: "nexora-customers",
-        title: "Customers",
-        caption:
-          "A searchable customer directory with clear account and activity details.",
-        image: "/Nexora/ui-2x/Customers@2x.png",
-        image1x: "/Nexora/Customers.png",
-        alt: "Nexora customer directory",
-      },
-      {
-        id: "nexora-customer-profile",
-        title: "Customer Profile",
-        caption:
-          "A focused customer record bringing profile information and account activity together.",
-        image: "/Nexora/ui-2x/Customer Profile@2x.png",
-        image1x: "/Nexora/Customer Profile.png",
-        alt: "Nexora customer profile dashboard",
-      },
-      {
-        id: "nexora-transactions",
-        title: "Transactions",
-        caption:
-          "Payment records organized by customer, amount, method, and transaction status.",
-        image: "/Nexora/ui-2x/Transactions@2x.png",
-        image1x: "/Nexora/Transactions.png",
-        alt: "Nexora transactions dashboard",
-      },
-      {
-        id: "nexora-subscriptions",
-        title: "Subscriptions",
-        caption:
-          "Subscription plans and account status presented in one management view.",
-        image: "/Nexora/ui-2x/Subscriptions@2x.png",
-        image1x: "/Nexora/Subscriptions.png",
-        alt: "Nexora subscriptions dashboard",
-      },
-      {
-        id: "nexora-reports",
-        title: "Reports",
-        caption:
-          "Business reporting tools for reviewing performance and sharing insights.",
-        image: "/Nexora/ui-2x/Reports@2x.png",
-        image1x: "/Nexora/Reports.png",
-        alt: "Nexora reports dashboard",
-      },
-      {
-        id: "nexora-team",
-        title: "Team Management",
-        caption: "A team workspace for managing members, roles, and access.",
-        image: "/Nexora/ui-2x/Team Management@2x.png",
-        image1x: "/Nexora/Team Management.png",
-        alt: "Nexora team management dashboard",
-      },
-      {
-        id: "nexora-settings",
-        title: "Settings",
-        caption:
-          "Workspace preferences and account configuration in a dedicated settings area.",
-        image: "/Nexora/ui-2x/Settings@2x.png",
-        image1x: "/Nexora/Settings.png",
-        alt: "Nexora workspace settings",
-      },
-    ],
-  },
-  {
-    id: "skilconomy",
-    name: "Skilconomy Digital Platform",
-    client: "Skilconomy Ltd",
-    tagline: "Building Skills. Enabling Technology. Creating Opportunities.",
-    subheadline:
-      "A Digital Ecosystem Connecting Technology Services, Practical Skills Development, and Innovation to Unlock Human Potential and Business Growth.",
-    category: "UIUX Design",
-    deviceType: "macbook",
-    accentColor: "from-blue-500/20 to-cyan-500/10",
-    accentBorder: "border-blue-500/30",
-    pillColor: "bg-blue-500/10 text-blue-300 border-blue-500/20",
-    description:
-      "Businesses often struggle to access reliable digital solutions, while individuals face fragmented pathways to developing practical technology skills and participating in the digital economy. Skilconomy addresses these challenges through a connected digital platform that brings together business technology services, structured skills training, and innovation initiatives. It creates a foundation where organizations can solve digital challenges, individuals can build relevant capabilities, and emerging opportunities can grow within a wider ecosystem.",
-    highlights: [
-      "Digital Services Platform for discovering technology solutions and submitting business service requests",
-      "Skills Development Platform for programme discovery, cohort applications, admission, and student onboarding",
-      "Labs & Innovation Showcase introducing projects, initiatives, and the wider Skilconomy ecosystem",
-    ],
-    techStack: [
-      "Figma",
-      "Design Systems",
-      "Responsive UI/UX",
-      "User Journey Mapping",
-      "Interactive Prototyping",
-    ],
-    screens: [
-      {
-        id: "skilconomy-core",
-        title: "Skilconomy Ecosystem Homepage",
-        caption:
-          "The central digital entry point introducing Skilconomy's services, training, innovation initiatives, and wider ecosystem vision.",
-        image: "images/ui-2x/Skilconomy Homepage@2x.jpg",
-        image1x: "images/skilleconomy/skilleconomy-homepage.jpg",
-        alt: "Skilconomy Digital Ecosystem Homepage",
-      },
-      {
-        id: "skilconomy-services",
-        title: "Digital Services Platform",
-        caption:
-          "A structured service discovery experience helping businesses explore technology solutions, understand service offerings, and submit enquiries.",
-        image: "images/ui-2x/Skilconomy Services@2x.jpg",
-        image1x: "images/skilleconomy/skilleconomy-services.jpg",
-        alt: "Skilconomy Digital Services Platform",
-      },
-      {
-        id: "skilconomy-training",
-        title: "Skills Development Platform",
-        caption:
-          "A programme and cohort discovery experience supporting prospective learners through programme exploration, applications, and the admission journey.",
-        image: "images/ui-2x/Skilconomy Training@2x.jpg",
-        image1x: "images/skilleconomy/skilleconomy-training.jpg",
-        alt: "Skilconomy Training Platform",
-      },
-    ],
-  },
+    {
+      id: "nexora",
+      name: "Nexora Business Intelligence Dashboard",
+      client: "SaaS Business Intelligence",
+      tagline: "Clear insights. Confident decisions.",
+      subheadline:
+        "A unified workspace for understanding revenue, customers, transactions, and subscriptions.",
+      category: "UIUX Design",
+      deviceType: "macbook",
+      accentColor: "from-violet-500/20 to-indigo-500/10",
+      accentBorder: "border-violet-500/30",
+      pillColor: "bg-violet-500/10 text-violet-300 border-violet-500/20",
+      description:
+        "Business owners often have to switch between disconnected tools to understand revenue, customer behavior, and subscription health. Nexora brings those signals together so teams can make informed decisions without losing the bigger picture.",
+      highlights: [
+        "At-a-glance revenue, profit, customer, and subscription metrics",
+        "Customer directory, detailed profiles, and transaction management",
+        "Reports, team access, and workspace settings",
+      ],
+      techStack: ["SaaS Dashboard", "Product Design", "Figma", "Data Visualization"],
+      screens: [
+        {
+          id: "nexora-overview",
+          title: "Overview",
+          caption:
+            "A unified view of revenue, profit, customer growth, subscriptions, and recent transactions.",
+          image: "/Nexora/ui-2x/Dashboard Overview@2x.png",
+          image1x: "/Nexora/Dashboard Overview.png",
+          alt: "Nexora business intelligence dashboard overview",
+        },
+        {
+          id: "nexora-analytics",
+          title: "Analytics",
+          caption:
+            "Business performance trends and customer activity visualized for quick comparison.",
+          image: "/Nexora/ui-2x/Analytics@2x.png",
+          image1x: "/Nexora/Analytics.png",
+          alt: "Nexora analytics dashboard",
+        },
+        {
+          id: "nexora-customers",
+          title: "Customers",
+          caption:
+            "A searchable customer directory with clear account and activity details.",
+          image: "/Nexora/ui-2x/Customers@2x.png",
+          image1x: "/Nexora/Customers.png",
+          alt: "Nexora customer directory",
+        },
+        {
+          id: "nexora-customer-profile",
+          title: "Customer Profile",
+          caption:
+            "A focused customer record bringing profile information and account activity together.",
+          image: "/Nexora/ui-2x/Customer Profile@2x.png",
+          image1x: "/Nexora/Customer Profile.png",
+          alt: "Nexora customer profile dashboard",
+        },
+        {
+          id: "nexora-transactions",
+          title: "Transactions",
+          caption:
+            "Payment records organized by customer, amount, method, and transaction status.",
+          image: "/Nexora/ui-2x/Transactions@2x.png",
+          image1x: "/Nexora/Transactions.png",
+          alt: "Nexora transactions dashboard",
+        },
+        {
+          id: "nexora-subscriptions",
+          title: "Subscriptions",
+          caption:
+            "Subscription plans and account status presented in one management view.",
+          image: "/Nexora/ui-2x/Subscriptions@2x.png",
+          image1x: "/Nexora/Subscriptions.png",
+          alt: "Nexora subscriptions dashboard",
+        },
+        {
+          id: "nexora-reports",
+          title: "Reports",
+          caption:
+            "Business reporting tools for reviewing performance and sharing insights.",
+          image: "/Nexora/ui-2x/Reports@2x.png",
+          image1x: "/Nexora/Reports.png",
+          alt: "Nexora reports dashboard",
+        },
+        {
+          id: "nexora-team",
+          title: "Team Management",
+          caption: "A team workspace for managing members, roles, and access.",
+          image: "/Nexora/ui-2x/Team Management@2x.png",
+          image1x: "/Nexora/Team Management.png",
+          alt: "Nexora team management dashboard",
+        },
+        {
+          id: "nexora-settings",
+          title: "Settings",
+          caption:
+            "Workspace preferences and account configuration in a dedicated settings area.",
+          image: "/Nexora/ui-2x/Settings@2x.png",
+          image1x: "/Nexora/Settings.png",
+          alt: "Nexora workspace settings",
+        },
+      ],
+    },
+    {
+      id: "skilconomy",
+      name: "Skilconomy Digital Platform",
+      client: "Skilconomy Ltd",
+      tagline: "Building Skills. Enabling Technology. Creating Opportunities.",
+      subheadline:
+        "A Digital Ecosystem Connecting Technology Services, Practical Skills Development, and Innovation to Unlock Human Potential and Business Growth.",
+      category: "UIUX Design",
+      deviceType: "macbook",
+      accentColor: "from-blue-500/20 to-cyan-500/10",
+      accentBorder: "border-blue-500/30",
+      pillColor: "bg-blue-500/10 text-blue-300 border-blue-500/20",
+      description:
+        "Businesses often struggle to access reliable digital solutions, while individuals face fragmented pathways to developing practical technology skills and participating in the digital economy. Skilconomy addresses these challenges through a connected digital platform that brings together business technology services, structured skills training, and innovation initiatives. It creates a foundation where organizations can solve digital challenges, individuals can build relevant capabilities, and emerging opportunities can grow within a wider ecosystem.",
+      highlights: [
+        "Digital Services Platform for discovering technology solutions and submitting business service requests",
+        "Skills Development Platform for programme discovery, cohort applications, admission, and student onboarding",
+        "Labs & Innovation Showcase introducing projects, initiatives, and the wider Skilconomy ecosystem",
+      ],
+      techStack: [
+        "Figma",
+        "Design Systems",
+        "Responsive UI/UX",
+        "User Journey Mapping",
+        "Interactive Prototyping",
+      ],
+      screens: [
+        {
+          id: "skilconomy-core",
+          title: "Skilconomy Ecosystem Homepage",
+          caption:
+            "The central digital entry point introducing Skilconomy's services, training, innovation initiatives, and wider ecosystem vision.",
+          image: "images/ui-2x/Skilconomy Homepage@2x.jpg",
+          image1x: "images/skilleconomy/skilleconomy-homepage.jpg",
+          alt: "Skilconomy Digital Ecosystem Homepage",
+        },
+        {
+          id: "skilconomy-services",
+          title: "Digital Services Platform",
+          caption:
+            "A structured service discovery experience helping businesses explore technology solutions, understand service offerings, and submit enquiries.",
+          image: "images/ui-2x/Skilconomy Services@2x.jpg",
+          image1x: "images/skilleconomy/skilleconomy-services.jpg",
+          alt: "Skilconomy Digital Services Platform",
+        },
+        {
+          id: "skilconomy-training",
+          title: "Skills Development Platform",
+          caption:
+            "A programme and cohort discovery experience supporting prospective learners through programme exploration, applications, and the admission journey.",
+          image: "images/ui-2x/Skilconomy Training@2x.jpg",
+          image1x: "images/skilleconomy/skilleconomy-training.jpg",
+          alt: "Skilconomy Training Platform",
+        },
+      ],
+    },
 
-  {
-    id: "skileman",
-    name: "Skileman App",
-    client: "Skileman",
-    tagline: "Connecting Skills to Opportunities.",
-    subheadline:
-      "A Human-Centered Skilled Collaboration Ecosystem Connecting Skilled Professionals, Clients, Projects, and Opportunities.",
-    category: "UIUX Design",
-    deviceType: "iphone",
-    accentColor: "from-indigo-500/20 to-purple-500/10",
-    accentBorder: "border-indigo-500/30",
-    pillColor: "bg-indigo-500/10 text-indigo-300 border-indigo-500/20",
-    description:
-      "Skilled professionals often struggle to access consistent work opportunities, demonstrate their capabilities, and connect with clients who need their services. At the same time, clients face challenges identifying suitable professionals and building trust before engaging them. Skileman is envisioned as a skilled collaboration ecosystem that bridges this gap by helping professionals showcase their skills, connect with potential clients, discover opportunities, and participate in meaningful projects. It aims to transform human skills into visible, accessible, and economically valuable opportunities.",
-    highlights: [
-      "Social Jobbing Experience for discovering skilled professionals, work opportunities, and community activity",
-      "Skills Discovery & Matching Concepts designed to connect client needs with relevant professional capabilities",
-      "Professional Identity & Skill Showcase enabling skilled people to demonstrate their expertise, work, and value",
-    ],
-    techStack: [
-      "Figma",
-      "Mobile UI/UX Design",
-      "User Journey Mapping",
-      "Interactive Prototyping",
-      "Mobile Design System",
-    ],
-    screens: [
-      {
-        id: "skileman-feed",
-        title: "Social Jobbing Feed",
-        caption:
-          "A community-driven discovery experience showcasing skilled professionals, their activities, capabilities, and opportunities for collaboration.",
-        image: "images/ui-2x/SFeed - Home page Screen@2x.png",
-        image1x: "images/SFeed - Home page Screen.png",
-        alt: "Skileman Social Jobbing Feed Screen",
-      },
-      {
-        id: "skileman-matching",
-        title: "Skills Discovery & Matching",
-        caption:
-          "A skills-focused discovery concept designed to help clients identify professionals whose capabilities align with their needs.",
-        image: "images/ui-2x/Matching engine(searching)@2x.png",
-        image1x: "images/Matching engine(searching).png",
-        alt: "Skileman Skills Discovery and Matching Screen",
-      },
-      {
-        id: "skileman-booking",
-        title: "Service Discovery & Booking",
-        caption:
-          "A guided experience for exploring service categories, discovering professionals, and initiating engagement for work opportunities.",
-        image: "images/ui-2x/Booking Onboarding@2x.png",
-        image1x: "images/Booking Onboarding.png",
-        alt: "Skileman Service Discovery and Booking Screen",
-      },
-      {
-        id: "skileman-choice",
-        title: "Skileman Choice",
-        caption:
-          "A short-form visual showcase concept allowing skilled professionals to demonstrate their work, practical abilities, and craft.",
-        image: "images/ui-2x/Choice video@2x.png",
-        image1x: "images/Choice video.png",
-        alt: "Skileman Choice Skill Showcase Screen",
-      },
-      {
-        id: "skileman-onboarding",
-        title: "Onboarding Experience",
-        caption:
-          "A welcoming mobile onboarding experience introducing Skileman's vision of connecting skilled people with clients and opportunities.",
-        image: "images/ui-2x/Onboarding-Splash Screen@2x.png",
-        image1x: "images/Onboarding-Splash Screen.png",
-        alt: "Skileman Onboarding Screen",
-      },
-    ],
-  },
+    {
+      id: "skileman",
+      name: "Skileman App",
+      client: "Skileman",
+      tagline: "Connecting Skills to Opportunities.",
+      subheadline:
+        "A Human-Centered Skilled Collaboration Ecosystem Connecting Skilled Professionals, Clients, Projects, and Opportunities.",
+      category: "UIUX Design",
+      deviceType: "iphone",
+      accentColor: "from-indigo-500/20 to-purple-500/10",
+      accentBorder: "border-indigo-500/30",
+      pillColor: "bg-indigo-500/10 text-indigo-300 border-indigo-500/20",
+      description:
+        "Skilled professionals often struggle to access consistent work opportunities, demonstrate their capabilities, and connect with clients who need their services. At the same time, clients face challenges identifying suitable professionals and building trust before engaging them. Skileman is envisioned as a skilled collaboration ecosystem that bridges this gap by helping professionals showcase their skills, connect with potential clients, discover opportunities, and participate in meaningful projects. It aims to transform human skills into visible, accessible, and economically valuable opportunities.",
+      highlights: [
+        "Social Jobbing Experience for discovering skilled professionals, work opportunities, and community activity",
+        "Skills Discovery & Matching Concepts designed to connect client needs with relevant professional capabilities",
+        "Professional Identity & Skill Showcase enabling skilled people to demonstrate their expertise, work, and value",
+      ],
+      techStack: [
+        "Figma",
+        "Mobile UI/UX Design",
+        "User Journey Mapping",
+        "Interactive Prototyping",
+        "Mobile Design System",
+      ],
+      screens: [
+        {
+          id: "skileman-feed",
+          title: "Social Jobbing Feed",
+          caption:
+            "A community-driven discovery experience showcasing skilled professionals, their activities, capabilities, and opportunities for collaboration.",
+          image: "images/ui-2x/SFeed - Home page Screen@2x.png",
+          image1x: "images/SFeed - Home page Screen.png",
+          alt: "Skileman Social Jobbing Feed Screen",
+        },
+        {
+          id: "skileman-matching",
+          title: "Skills Discovery & Matching",
+          caption:
+            "A skills-focused discovery concept designed to help clients identify professionals whose capabilities align with their needs.",
+          image: "images/ui-2x/Matching engine(searching)@2x.png",
+          image1x: "images/Matching engine(searching).png",
+          alt: "Skileman Skills Discovery and Matching Screen",
+        },
+        {
+          id: "skileman-booking",
+          title: "Service Discovery & Booking",
+          caption:
+            "A guided experience for exploring service categories, discovering professionals, and initiating engagement for work opportunities.",
+          image: "images/ui-2x/Booking Onboarding@2x.png",
+          image1x: "images/Booking Onboarding.png",
+          alt: "Skileman Service Discovery and Booking Screen",
+        },
+        {
+          id: "skileman-choice",
+          title: "Skileman Choice",
+          caption:
+            "A short-form visual showcase concept allowing skilled professionals to demonstrate their work, practical abilities, and craft.",
+          image: "images/ui-2x/Choice video@2x.png",
+          image1x: "images/Choice video.png",
+          alt: "Skileman Choice Skill Showcase Screen",
+        },
+        {
+          id: "skileman-onboarding",
+          title: "Onboarding Experience",
+          caption:
+            "A welcoming mobile onboarding experience introducing Skileman's vision of connecting skilled people with clients and opportunities.",
+          image: "images/ui-2x/Onboarding-Splash Screen@2x.png",
+          image1x: "images/Onboarding-Splash Screen.png",
+          alt: "Skileman Onboarding Screen",
+        },
+      ],
+    },
 
-  {
-    id: "shaarix",
-    name: "Shaarix Platform",
-    client: "Shaarix Ecosystem",
-    tagline: "Human Value. Shared Participation. Collective Growth.",
-    subheadline:
-      "The Human Value, Project Participation, and Revenue Distribution Platform of the Skilconomy Ecosystem.",
-    category: "UIUX Design",
-    deviceType: "iphone",
-    accentColor: "from-emerald-500/20 to-teal-500/10",
-    accentBorder: "border-emerald-500/30",
-    pillColor: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
-    description:
-      "Human contributions create value across businesses, projects, and collaborative ecosystems, yet the people who contribute do not always have clear visibility into how that value is recognized, tracked, or shared. Shaarix is designed to address this through a structured human-value and project-participation framework within the Skilconomy ecosystem. It provides a way to represent participation, track revenue generated through ecosystem activities, and support transparent revenue distribution among eligible contributors. While Skileman creates opportunities for skilled professionals to deliver value, Shaarix focuses on tracking and distributing the revenue generated from qualifying ecosystem activities.",
-    highlights: [
-      "Human Value Contribution (HVC) Framework for representing and recognizing contributions within the ecosystem",
-      "Project Participation Architecture using RU, VU, and SU participation units",
-      "Revenue Tracking & Distribution Framework connecting generated ecosystem revenue with eligible participant allocations",
-    ],
-    techStack: [
-      "Figma",
-      "Mobile UI/UX Design",
-      "Human Value Design System",
-      "Revenue Tracking Interfaces",
-      "Interactive Prototyping",
-    ],
-    screens: [
-      {
-        id: "shaarix-dashboard",
-        title: "Human Value & Revenue Dashboard",
-        caption:
-          "A centralized overview of participation, human-value contributions, project units, and revenue distribution information.",
-        image: "images/ui-2x/Dashboard-Home@2x.png",
-        image1x: "images/Dashboard-Home.png",
-        alt: "Shaarix Human Value and Revenue Dashboard",
-      },
-      {
-        id: "shaarix-sharetag",
-        title: "ShareTag Identity",
-        caption:
-          "A unique identity concept designed to associate participants with their contributions and participation across the ecosystem.",
-        image: "images/ui-2x/Share tag@2x.png",
-        image1x: "images/Share tag.png",
-        alt: "Shaarix ShareTag Identity Creation Screen",
-      },
-      {
-        id: "shaarix-auth",
-        title: "Account Access & Onboarding",
-        caption:
-          "A structured account access experience introducing participants to the Shaarix human-value and project-participation environment.",
-        image: "images/ui-2x/Auth Options@2x.png",
-        image1x: "images/Auth Options.png",
-        alt: "Shaarix Authentication and Onboarding Screen",
-      },
-      {
-        id: "shaarix-splash",
-        title: "Brand Introduction",
-        caption:
-          "A visual introduction to Shaarix and its role in recognizing human value, enabling project participation, and supporting revenue distribution.",
-        image: "images/ui-2x/Onboarding Splash@2x.png",
-        image1x: "images/Onboarding Splash.png",
-        alt: "Shaarix Brand Splash Screen",
-      },
-    ],
-  },
-];
+    {
+      id: "shaarix",
+      name: "Shaarix Platform",
+      client: "Shaarix Ecosystem",
+      tagline: "Human Value. Shared Participation. Collective Growth.",
+      subheadline:
+        "The Human Value, Project Participation, and Revenue Distribution Platform of the Skilconomy Ecosystem.",
+      category: "UIUX Design",
+      deviceType: "iphone",
+      accentColor: "from-emerald-500/20 to-teal-500/10",
+      accentBorder: "border-emerald-500/30",
+      pillColor: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
+      description:
+        "Human contributions create value across businesses, projects, and collaborative ecosystems, yet the people who contribute do not always have clear visibility into how that value is recognized, tracked, or shared. Shaarix is designed to address this through a structured human-value and project-participation framework within the Skilconomy ecosystem. It provides a way to represent participation, track revenue generated through ecosystem activities, and support transparent revenue distribution among eligible contributors. While Skileman creates opportunities for skilled professionals to deliver value, Shaarix focuses on tracking and distributing the revenue generated from qualifying ecosystem activities.",
+      highlights: [
+        "Human Value Contribution (HVC) Framework for representing and recognizing contributions within the ecosystem",
+        "Project Participation Architecture using RU, VU, and SU participation units",
+        "Revenue Tracking & Distribution Framework connecting generated ecosystem revenue with eligible participant allocations",
+      ],
+      techStack: [
+        "Figma",
+        "Mobile UI/UX Design",
+        "Human Value Design System",
+        "Revenue Tracking Interfaces",
+        "Interactive Prototyping",
+      ],
+      screens: [
+        {
+          id: "shaarix-dashboard",
+          title: "Human Value & Revenue Dashboard",
+          caption:
+            "A centralized overview of participation, human-value contributions, project units, and revenue distribution information.",
+          image: "images/ui-2x/Dashboard-Home@2x.png",
+          image1x: "images/Dashboard-Home.png",
+          alt: "Shaarix Human Value and Revenue Dashboard",
+        },
+        {
+          id: "shaarix-sharetag",
+          title: "ShareTag Identity",
+          caption:
+            "A unique identity concept designed to associate participants with their contributions and participation across the ecosystem.",
+          image: "images/ui-2x/Share tag@2x.png",
+          image1x: "images/Share tag.png",
+          alt: "Shaarix ShareTag Identity Creation Screen",
+        },
+        {
+          id: "shaarix-auth",
+          title: "Account Access & Onboarding",
+          caption:
+            "A structured account access experience introducing participants to the Shaarix human-value and project-participation environment.",
+          image: "images/ui-2x/Auth Options@2x.png",
+          image1x: "images/Auth Options.png",
+          alt: "Shaarix Authentication and Onboarding Screen",
+        },
+        {
+          id: "shaarix-splash",
+          title: "Brand Introduction",
+          caption:
+            "A visual introduction to Shaarix and its role in recognizing human value, enabling project participation, and supporting revenue distribution.",
+          image: "images/ui-2x/Onboarding Splash@2x.png",
+          image1x: "images/Onboarding Splash.png",
+          alt: "Shaarix Brand Splash Screen",
+        },
+      ],
+    },
+  ];
 
 
   const activeFilter = "all";
@@ -406,7 +495,7 @@ export default function MockupShowcase() {
   });
   const [selectedApp, setSelectedApp] = useState(null);
   const [modalScreenIndex, setModalScreenIndex] = useState(0);
-  const [isAutoScrolling, setIsAutoScrolling] = useState(false);
+  const isAutoScrolling = false;
   const [lightboxScreen, setLightboxScreen] = useState(null);
   const [zoomScale, setZoomScale] = useState(1);
   const [lightboxNatural, setLightboxNatural] = useState({ width: 0, height: 0, density: 1 });
@@ -508,7 +597,7 @@ export default function MockupShowcase() {
 
   return (
     <div
-      
+
     >
       {/* Studio Lighting Background */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
@@ -542,262 +631,328 @@ export default function MockupShowcase() {
       </div>
 
       <div className="relative max-w-7xl mx-auto z-10">
-       
 
-        {/* Featured Applications Grid Section */}
+
+        {/* Featured Applications Gallery (Art-Directed Device Mockups) */}
         {activeFilter === "all" ? (
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-10">
-            {applications.map((app, appIdx) => (
-              <motion.button
-                key={app.id}
-                type="button"
-                onClick={() => {
-                  setSelectedApp(app);
-                  setModalScreenIndex(0);
-                }}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.55, delay: appIdx * 0.08 }}
-                whileHover={{ y: -5 }}
-                aria-label={`Open ${app.name} mockup`}
-                className={`group overflow-hidden rounded-3xl border text-left shadow-xl transition-colors ${theme.card}`}
-              >
-                <div className="relative aspect-[16/10] overflow-hidden bg-slate-900/10">
-                  <img
-                    src={app.screens[0].image1x || app.screens[0].image}
-                    alt={app.screens[0].alt}
-                    className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                    style={CRISP_IMG_STYLE}
-                    loading={appIdx === 0 ? "eager" : "lazy"}
-                    fetchPriority={appIdx === 0 ? "high" : "auto"}
-                    decoding="async"
-                  />
-                  <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/70 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
-                    {app.category}
-                  </span>
-                </div>
-
-                <div className="p-6 sm:p-7">
-                  <span className={`mb-2 block text-xs font-mono uppercase tracking-wider ${theme.muted}`}>
-                    {app.client}
-                  </span>
-                  <h3 className={`mb-2.5 text-xl font-bold tracking-tight sm:text-2xl ${theme.title}`}>
-                    {app.name}
-                  </h3>
-                  <p className={`mb-4 line-clamp-3 text-sm leading-relaxed ${theme.body}`}>
-                    {app.description}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {app.techStack.slice(0, 4).map((tech) => (
-                      <span
-                        key={tech}
-                        className={`rounded-md border px-2.5 py-0.5 text-[11px] font-medium ${theme.chip}`}
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                  <div className={`mt-6 flex items-center justify-between border-t border-dashed pt-4 text-xs font-semibold ${theme.divider} ${theme.title}`}>
-                    <span>Explore Case Study</span>
-                    <ChevronRight
-                      size={14}
-                      className="transition-transform group-hover:translate-x-1"
+          <div className="grid grid-cols-1 gap-x-8 gap-y-12 md:grid-cols-2 lg:gap-x-10 lg:gap-y-14">
+            {applications.map((app, appIdx) => {
+              const domainPills = DOMAIN_PILLS[app.id] || [];
+              return (
+                <motion.article
+                  key={app.id}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: 26 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{
+                    duration: 0.65,
+                    delay: shouldReduceMotion ? 0 : (appIdx % 2) * 0.08,
+                    ease: [0.16, 1, 0.3, 1],
+                  }}
+                  className="group flex flex-col"
+                >
+                  {/* Standalone Neutral Studio Mockup Stage (No Boxed Card Around Text) */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedApp(app);
+                      setModalScreenIndex(0);
+                    }}
+                    aria-label={`Open ${app.name} mockup showcase`}
+                    className={`relative aspect-[16/11] w-full cursor-pointer overflow-hidden rounded-2xl border text-left transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 sm:rounded-3xl ${
+                      isDarkMode
+                        ? "border-white/10 bg-[#14161c] hover:border-white/25 focus-visible:ring-white/40"
+                        : "border-black/10 bg-[#e7e8eb] hover:border-black/25 focus-visible:ring-black/40"
+                    }`}
+                  >
+                    {/* Soft Overhead Studio Light Bounce */}
+                    <div
                       aria-hidden="true"
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background: isDarkMode
+                          ? "radial-gradient(ellipse 80% 60% at 50% 15%, rgba(255,255,255,0.065) 0%, transparent 72%)"
+                          : "radial-gradient(ellipse 80% 60% at 50% 15%, rgba(255,255,255,0.8) 0%, transparent 72%)",
+                      }}
                     />
-                  </div>
-                </div>
-              </motion.button>
-            ))}
-          </div>
-        ) : (
-          <div className="space-y-16 lg:space-y-24">
-            {filteredApps.map((app, appIdx) => {
-            const currentScreenIdx = selectedScreens[app.id] || 0;
-            const currentScreen = app.screens[currentScreenIdx] || app.screens[0];
-            const isMacBook = app.deviceType === "macbook";
 
-            return (
-              <motion.article
-                key={app.id}
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 0.6, delay: appIdx * 0.1 }}
-                className={`relative rounded-3xl p-6 sm:p-10 lg:p-12 border shadow-2xl backdrop-blur-xl overflow-hidden ${theme.card}`}
-              >
-                {/* Subtle Ambient Backlight Glow for this card */}
-               
-                {/* Card Header Info */}
-                <div className={`flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-8 border-b mb-10 ${theme.divider}`}>
-                  <div>
-                    <div className="flex items-center gap-3 mb-2">
-                      <span className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border ${isDarkMode ? app.pillColor : "bg-slate-100 text-slate-700 border-slate-200"}`}>
-                        {app.category}
-                      </span>
-                      <span className={theme.muted}>•</span>
-                      <span className={`text-xs font-mono uppercase tracking-widest ${theme.muted}`}>
-                        {app.client}
-                      </span>
+                    {/* Hardware Device Composition */}
+                    <div className="relative z-10 h-full w-full">
+                      <DeviceMockupStage app={app} />
                     </div>
 
-                    <h3 className={`text-2xl sm:text-4xl font-bold tracking-tight ${theme.title}`}>
-                      {app.name}
-                    </h3>
-                  </div>
+                    {/* Subtle Top-Right Hover Arrow Indicator */}
+                    <span
+                      aria-hidden="true"
+                      className={`absolute right-4 top-4 z-20 flex h-9 w-9 scale-90 items-center justify-center rounded-full border opacity-0 backdrop-blur-md transition-all duration-300 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:scale-100 group-focus-visible:opacity-100 ${
+                        isDarkMode
+                          ? "border-white/20 bg-black/75 text-white shadow-lg shadow-black/50"
+                          : "border-black/10 bg-white/90 text-black shadow-md shadow-black/10"
+                      }`}
+                    >
+                      <ArrowUpRight size={15} />
+                    </span>
+                  </button>
 
-                  <span className={`font-editorial italic text-base sm:text-xl ${theme.muted}`}>
-                    "{app.tagline}"
-                  </span>
-                </div>
+                  {/* Retained Project Information Cleanly Underneath the Mockup Stage */}
+                  <div className="mt-4 flex flex-1 flex-col px-1">
+                    <span className={`mb-1 block text-[11px] font-mono uppercase tracking-wider ${theme.muted}`}>
+                      {app.client}
+                    </span>
 
-                {/* Dual Column Layout: Left Device Mockup / Right High-Impact Brief */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-                  {/* Left Column: Interactive Apple Device Frame */}
-                  <div className={`lg:col-span-7 flex flex-col items-center justify-center ${isMacBook ? "w-full" : "max-w-md mx-auto w-full"}`}>
-                    {/* Device Viewport */}
-                    <div className="w-full relative flex items-center justify-center min-h-[380px] sm:min-h-[460px]">
-                      {isMacBook ? (
-                        <div className="w-full max-w-2xl">
-                          <MacBookFrame
-                            src={currentScreen.image}
-                            alt={currentScreen.alt}
-                            isAutoScrolling={isAutoScrolling}
-                          />
-                        </div>
-                      ) : (
-                        <div className="w-56 sm:w-64">
-                          <IPhoneFrame
-                            src={currentScreen.image}
-                            alt={currentScreen.alt}
-                            isAutoScrolling={isAutoScrolling}
-                          />
+                    <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedApp(app);
+                          setModalScreenIndex(0);
+                        }}
+                        className={`cursor-pointer text-left text-xl font-bold tracking-tight transition-colors focus-visible:outline-none sm:text-2xl ${theme.title} ${
+                          isDarkMode ? "hover:text-gray-200" : "hover:text-slate-700"
+                        }`}
+                      >
+                        {app.name}
+                      </button>
+
+                      {domainPills.length > 0 && (
+                        <div className="mt-1 flex shrink-0 items-center gap-1.5">
+                          {domainPills.map((pill) => (
+                            <span
+                              key={pill}
+                              className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                                isDarkMode
+                                  ? "border-white/10 bg-white/[0.04] text-gray-300"
+                                  : "border-black/10 bg-white text-slate-600 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+                              }`}
+                            >
+                              {pill}
+                            </span>
+                          ))}
                         </div>
                       )}
                     </div>
 
-                    {/* Screen Switcher Pills */}
-                    <div className="mt-8 w-full">
-                      <div className={`text-[11px] font-mono uppercase tracking-wider text-center mb-3 ${theme.panelLabel}`}>
-                        Switch Active Screen ({currentScreenIdx + 1}/{app.screens.length})
+                    <p className={`mt-2.5 line-clamp-3 text-sm leading-relaxed ${theme.body}`}>
+                      {app.description}
+                    </p>
+
+                    <div className="mb-5 mt-4 flex flex-wrap gap-1.5">
+                      {app.techStack.map((tech) => (
+                        <span
+                          key={tech}
+                          className={`rounded-md border px-2.5 py-0.5 text-[11px] font-medium ${theme.chip}`}
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedApp(app);
+                        setModalScreenIndex(0);
+                      }}
+                      className={`mt-auto flex w-full cursor-pointer items-center justify-between border-t border-dashed pt-4 text-xs font-semibold transition-colors ${theme.divider} ${theme.title}`}
+                    >
+                      <span>Explore Case Study</span>
+                      <ChevronRight
+                        size={14}
+                        className="transition-transform group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="space-y-16 lg:space-y-24">
+            {filteredApps.map((app, appIdx) => {
+              const currentScreenIdx = selectedScreens[app.id] || 0;
+              const currentScreen = app.screens[currentScreenIdx] || app.screens[0];
+              const isMacBook = app.deviceType === "macbook";
+
+              return (
+                <motion.article
+                  key={app.id}
+                  initial={{ opacity: 0, y: 25 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ duration: 0.6, delay: appIdx * 0.1 }}
+                  className={`relative rounded-3xl p-6 sm:p-10 lg:p-12 border shadow-2xl backdrop-blur-xl overflow-hidden ${theme.card}`}
+                >
+                  {/* Subtle Ambient Backlight Glow for this card */}
+
+                  {/* Card Header Info */}
+                  <div className={`flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-8 border-b mb-10 ${theme.divider}`}>
+                    <div>
+                      <div className="flex items-center gap-3 mb-2">
+                        <span className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border ${isDarkMode ? app.pillColor : "bg-slate-100 text-slate-700 border-slate-200"}`}>
+                          {app.category}
+                        </span>
+                        <span className={theme.muted}>•</span>
+                        <span className={`text-xs font-mono uppercase tracking-widest ${theme.muted}`}>
+                          {app.client}
+                        </span>
                       </div>
-                      <div className="flex flex-wrap items-center justify-center gap-2">
-                        {app.screens.map((screen, sIdx) => {
-                          const isSelected = currentScreenIdx === sIdx;
-                          return (
-                            <button
-                              key={screen.id}
-                              onClick={() => handleSelectScreen(app.id, sIdx)}
-                              className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
-                                isSelected
+
+                      <h3 className={`text-2xl sm:text-4xl font-bold tracking-tight ${theme.title}`}>
+                        {app.name}
+                      </h3>
+                    </div>
+
+                    <span className={`font-editorial italic text-base sm:text-xl ${theme.muted}`}>
+                      "{app.tagline}"
+                    </span>
+                  </div>
+
+                  {/* Dual Column Layout: Left Device Mockup / Right High-Impact Brief */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+                    {/* Left Column: Interactive Apple Device Frame */}
+                    <div className={`lg:col-span-7 flex flex-col items-center justify-center ${isMacBook ? "w-full" : "max-w-md mx-auto w-full"}`}>
+                      {/* Device Viewport */}
+                      <div className="w-full relative flex items-center justify-center min-h-[380px] sm:min-h-[460px]">
+                        {isMacBook ? (
+                          <div className="w-full max-w-2xl">
+                            <MacBookFrame
+                              src={currentScreen.image}
+                              alt={currentScreen.alt}
+                              isAutoScrolling={isAutoScrolling}
+                            />
+                          </div>
+                        ) : (
+                          <div className="w-56 sm:w-64">
+                            <IPhoneFrame
+                              src={currentScreen.image}
+                              alt={currentScreen.alt}
+                              isAutoScrolling={isAutoScrolling}
+                            />
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Screen Switcher Pills */}
+                      <div className="mt-8 w-full">
+                        <div className={`text-[11px] font-mono uppercase tracking-wider text-center mb-3 ${theme.panelLabel}`}>
+                          Switch Active Screen ({currentScreenIdx + 1}/{app.screens.length})
+                        </div>
+                        <div className="flex flex-wrap items-center justify-center gap-2">
+                          {app.screens.map((screen, sIdx) => {
+                            const isSelected = currentScreenIdx === sIdx;
+                            return (
+                              <button
+                                key={screen.id}
+                                onClick={() => handleSelectScreen(app.id, sIdx)}
+                                className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${isSelected
                                   ? "bg-slate-200 text-slate-900 font-semibold shadow-sm scale-105"
                                   : isDarkMode
                                     ? "bg-slate-900/80 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800"
                                     : "bg-white text-slate-600 hover:text-slate-950 hover:bg-slate-100 border border-slate-200"
-                              }`}
-                            >
-                              <span
-                                className={`w-1.5 h-1.5 rounded-full ${
-                                  isSelected
+                                  }`}
+                              >
+                                <span
+                                  className={`w-1.5 h-1.5 rounded-full ${isSelected
                                     ? "bg-slate-900"
                                     : isDarkMode
                                       ? "bg-slate-500"
                                       : "bg-slate-300"
-                                }`}
-                              />
-                              <span>{screen.title}</span>
-                            </button>
-                          );
+                                    }`}
+                                />
+                                <span>{screen.title}</span>
+                              </button>
+                            );
                           })}
                         </div>
-                    </div>
-                  </div>
-
-                  {/* Right Column: Compelling Brief & UI/UX Highlights */}
-                  <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
-                    {/* Vision Subheadline */}
-                    <div>
-                      <span className={`text-xs font-mono uppercase tracking-widest block mb-2 ${theme.muted}`}>
-                        Product Vision
-                      </span>
-                      <h4 className={`text-lg sm:text-xl font-bold tracking-tight leading-snug ${theme.heading}`}>
-                        {app.subheadline}
-                      </h4>
-                    </div>
-
-                    {/* 2-Sentence Impact Description */}
-                    <div className={`p-5 rounded-2xl border ${theme.panel}`}>
-                      <span className={`text-[11px] font-mono uppercase tracking-wider block mb-1.5 ${theme.panelLabel}`}>
-                        Problem & Solution
-                      </span>
-                      <p className={`text-xs sm:text-sm leading-relaxed ${theme.panelText}`}>
-                        {app.description}
-                      </p>
-                    </div>
-
-                    {/* Key UI/UX & Architectural Highlights */}
-                    <div>
-                      <span className={`text-xs font-mono uppercase tracking-widest block mb-3 ${theme.muted}`}>
-                        Key UI/UX Highlights
-                      </span>
-                      <ul className="space-y-2.5">
-                        {app.highlights.map((highlight, hIdx) => (
-                          <li
-                            key={hIdx}
-                            className={`flex items-start gap-2.5 text-xs sm:text-sm ${theme.panelText}`}
-                          >
-                            <CheckCircle2
-                              size={15}
-                              className={`${theme.muted} shrink-0 mt-0.5`}
-                            />
-                            <span>{highlight}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    {/* Core Tech Stack */}
-                    <div>
-                      <span className={`text-xs font-mono uppercase tracking-widest block mb-2.5 ${theme.muted}`}>
-                        Core Tech Stack & Tools
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {app.techStack.map((tech, tIdx) => (
-                          <span
-                            key={tIdx}
-                            className={`px-2.5 py-1 rounded-md text-[11px] font-mono border ${theme.chip}`}
-                          >
-                            {tech}
-                          </span>
-                        ))}
                       </div>
                     </div>
 
-                    {/* Full-Screen 4K Inspection CTA */}
-                    <div className={`pt-4 border-t flex items-center justify-between ${theme.divider}`}>
+                    {/* Right Column: Compelling Brief & UI/UX Highlights */}
+                    <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
+                      {/* Vision Subheadline */}
                       <div>
-                        <span className={`text-xs font-semibold block ${theme.title}`}>
-                          {currentScreen.title}
+                        <span className={`text-xs font-mono uppercase tracking-widest block mb-2 ${theme.muted}`}>
+                          Product Vision
                         </span>
-                        <span className={`text-[11px] ${theme.muted}`}>
-                          {currentScreen.caption}
-                        </span>
+                        <h4 className={`text-lg sm:text-xl font-bold tracking-tight leading-snug ${theme.heading}`}>
+                          {app.subheadline}
+                        </h4>
                       </div>
 
-                      <button
-                        onClick={() => openLightbox(currentScreen)}
-                        className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-medium transition-all shadow-sm shrink-0 ${theme.action}`}
-                      >
-                        <Maximize2 size={13} />
-                        <span>Inspect</span>
-                      </button>
+                      {/* 2-Sentence Impact Description */}
+                      <div className={`p-5 rounded-2xl border ${theme.panel}`}>
+                        <span className={`text-[11px] font-mono uppercase tracking-wider block mb-1.5 ${theme.panelLabel}`}>
+                          Problem & Solution
+                        </span>
+                        <p className={`text-xs sm:text-sm leading-relaxed ${theme.panelText}`}>
+                          {app.description}
+                        </p>
+                      </div>
+
+                      {/* Key UI/UX & Architectural Highlights */}
+                      <div>
+                        <span className={`text-xs font-mono uppercase tracking-widest block mb-3 ${theme.muted}`}>
+                          Key UI/UX Highlights
+                        </span>
+                        <ul className="space-y-2.5">
+                          {app.highlights.map((highlight, hIdx) => (
+                            <li
+                              key={hIdx}
+                              className={`flex items-start gap-2.5 text-xs sm:text-sm ${theme.panelText}`}
+                            >
+                              <CheckCircle2
+                                size={15}
+                                className={`${theme.muted} shrink-0 mt-0.5`}
+                              />
+                              <span>{highlight}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {/* Core Tech Stack */}
+                      <div>
+                        <span className={`text-xs font-mono uppercase tracking-widest block mb-2.5 ${theme.muted}`}>
+                          Core Tech Stack & Tools
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          {app.techStack.map((tech, tIdx) => (
+                            <span
+                              key={tIdx}
+                              className={`px-2.5 py-1 rounded-md text-[11px] font-mono border ${theme.chip}`}
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Full-Screen 4K Inspection CTA */}
+                      <div className={`pt-4 border-t flex items-center justify-between ${theme.divider}`}>
+                        <div>
+                          <span className={`text-xs font-semibold block ${theme.title}`}>
+                            {currentScreen.title}
+                          </span>
+                          <span className={`text-[11px] ${theme.muted}`}>
+                            {currentScreen.caption}
+                          </span>
+                        </div>
+
+                        <button
+                          onClick={() => openLightbox(currentScreen)}
+                          className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-medium transition-all shadow-sm shrink-0 ${theme.action}`}
+                        >
+                          <Maximize2 size={13} />
+                          <span>Inspect</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </motion.article>
-            );
-          })}
-        </div>
+                </motion.article>
+              );
+            })}
+          </div>
         )}
       </div>
 
@@ -885,11 +1040,10 @@ export default function MockupShowcase() {
                           onClick={() => setModalScreenIndex(index)}
                           aria-pressed={modalScreenIndex === index}
                           aria-label={`Show ${screen.title}`}
-                          className={`group overflow-hidden rounded-xl border text-left transition-colors ${
-                            modalScreenIndex === index
-                              ? "border-slate-400 ring-2 ring-slate-400/30"
-                              : theme.divider
-                          }`}
+                          className={`group overflow-hidden rounded-xl border text-left transition-colors ${modalScreenIndex === index
+                            ? "border-slate-400 ring-2 ring-slate-400/30"
+                            : theme.divider
+                            }`}
                         >
                           <img
                             src={screen.image1x || screen.image}
